@@ -2,11 +2,11 @@
 // build; nothing in here runs in the browser.
 import { renderToStaticMarkup } from 'react-dom/server'
 import { PROJECTS } from '../content/projects.js'
-import { META, PROFILE, SITE } from '../content/site.js'
+import { META, PROFILE, RESULTS, SITE } from '../content/site.js'
 import { loadLogs } from '../lib/logs.js'
 import { Document } from './Layout.jsx'
 import { Home } from './Home.jsx'
-import { LogsPage, NotFound, ProjectPage } from './Pages.jsx'
+import { LogsPage, NotFound, ProjectPage, ResultsPage } from './Pages.jsx'
 
 export { SITE }
 
@@ -20,7 +20,7 @@ const person = {
   url: `${SITE}/`,
   email: `mailto:${PROFILE.email}`,
   sameAs: [PROFILE.github, PROFILE.linkedin],
-  knowsAbout: ['Software engineering', 'Computer networking', 'Network security', 'Python'],
+  knowsAbout: ['Software engineering', 'Python', 'JavaScript', 'Network security'],
 }
 
 export function routes() {
@@ -41,6 +41,12 @@ export function routes() {
       card: p.id,
       body: <ProjectPage project={p} />,
     })),
+    {
+      path: '/results/',
+      title: `${RESULTS.page.title} · H4ch1.Net`,
+      description: RESULTS.page.lede,
+      body: <ResultsPage />,
+    },
     {
       path: '/404.html',
       title: 'Page not found · H4ch1.Net',

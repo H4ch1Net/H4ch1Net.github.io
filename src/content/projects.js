@@ -1,7 +1,8 @@
-// The featured projects. Each one is a card on the home page and a page at
-// /work/<id>/. Every claim here is checked against the project's own repo; if
-// you change one, check it there first.
+// The projects. Each one has a page at /work/<id>/. Every claim here is checked
+// against the project's own repo; if you change one, check it there first.
 //
+//   group    where it goes on the home page: 'lead', 'ai' (a card) or 'more'
+//            (one line)
 //   summary  one sentence: the home page card and the top of the project page
 //   intro    the opening paragraph of the project page
 //   shot     full capture in public/work/, made from the real app
@@ -9,7 +10,145 @@
 
 export const PROJECTS = [
   {
+    id: 'rover',
+    group: 'lead',
+    name: 'Autonomous rover',
+    kind: 'NASA NCAS 2026',
+    year: 'Jan 2026',
+    summary: 'A LEGO rover that sweeps a field, goes around an obstacle and drives itself home.',
+    home: [
+      "My team's rover covers a marked field on its own, with nobody moving it between runs. I wrote the code.",
+      'It keeps a list of every move it makes. To get home, it plays the list backwards and flips each move.',
+    ],
+    intro:
+      'The rover drives six lanes, goes around an obstacle zone, stays inside the blue tape and comes back. It has no camera and no GPS. All it knows is how far its wheels have turned, which way the gyro says it points, and the color of the floor.',
+    stack: ['Python', 'MicroPython', 'Pybricks', 'LEGO EV3'],
+    links: [{ label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/NCAS26-RedGiant-Jarvis' }],
+    credit:
+      'I wrote the code for the competition; a teammate handled design and math. AI later tidied it for GitHub and wrote the docs and the simulator.',
+    map: {
+      alt: 'A map of the field from above. The rover drives six lanes from bottom to top, with a detour in the last one, then follows the same path back. Every second lane tilts away from the plan.',
+      caption: 'One full run of the program in the simulator, seen from above.',
+    },
+    sections: [
+      {
+        title: 'Driving straight',
+        body: [
+          'Two motors never turn at exactly the same speed, so a rover left alone drifts to one side. About 50 times a second, this loop compares the gyro with the heading it started on and steers back toward it. It ignores errors under 0.8 degrees, so it does not wobble over sensor noise.',
+        ],
+        code: `err = gyro.angle() - target_heading
+if abs(err) < HEADING_DEADBAND:
+    err = 0
+
+turn_rate = clamp(-KP_TURNRATE * err, -MAX_TURNRATE, MAX_TURNRATE)
+
+robot.drive(direction * speed, turn_rate)`,
+      },
+      {
+        title: 'Getting home',
+        body: [
+          'Every move is added to a list as it happens. A drive is saved as the distance the wheels covered, not the distance that was asked for, so the list is still right if the tape cuts a lane short. The way back is that list in reverse, with left and right swapped.',
+        ],
+        code: `def invert_move(move):
+    kind, val = move
+    if kind == "drive":
+        return ("drive", -val)
+    if kind == "turnL":
+        return ("turnR", 0)
+    if kind == "turnR":
+        return ("turnL", 0)
+    return move`,
+        photo: {
+          name: 'home',
+          widths: [800, 1600],
+          width: 1600,
+          height: 1000,
+          alt: 'A close view of the floor where the green line begins and ends. The two ends are almost side by side.',
+          caption: 'Start and finish in the simulator: less than 2 cm apart after 47.6 m of driving.',
+        },
+      },
+      {
+        title: 'Where it falls short',
+        body: [
+          'The way home works because it undoes the same errors in reverse. The way out has no such luck, and the map shows it.',
+        ],
+        facts: [
+          [
+            'Small errors add up',
+            'Each turn stops within 2 degrees, but starts from wherever the last one ended. In the simulator the last lane ends more than half a meter from its plan. Tracking one heading for the whole run would fix it.',
+          ],
+          [
+            'The tape is a last resort',
+            'Seeing blue makes the rover stop, back up and turn. The main loop is not told, so the rest of the sweep is off.',
+          ],
+          ['The obstacle is not sensed', 'The detour is at a fixed place in the code.'],
+        ],
+      },
+      {
+        title: 'Testing without the rover',
+        body: [
+          'The repo has a simulator that runs the same program file on a computer. It found a sign error in a second program, for triangular fields: on every other lane, the rover would have driven backwards out of the field.',
+          'The simulator has not been checked against the real rover, so it shows what the logic does, not exact positions.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'lunar-navigator',
+    group: 'ai',
+    name: 'Lunar Landing Site Navigator',
+    kind: 'NASA Space Apps Challenge 2026',
+    year: 'Nov 2026',
+    summary: 'Compares lunar south pole landing sites by when they can see the Sun and Earth over the real terrain.',
+    intro:
+      'At the lunar south pole, a few days or a few kilometers decide whether a lander has power and a line home. This draws the Sun and Earth against the real horizon for any site and date, using NASA terrain and ephemeris data.',
+    stack: ['TypeScript', 'React', 'Python', 'NAIF SPICE', 'NumPy'],
+    links: [
+      { label: 'Open the live app', href: 'https://shackleton-ridge.netlify.app' },
+      { label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/lunar-landing-site-navigator' },
+    ],
+    credit:
+      'Built in a weekend by team Shackleton Ridge. Written with AI, directed and tested by the team. Not an official NASA product.',
+    thumb: {
+      src: 'lunar-navigator-card',
+      alt: 'The Sun and Earth plotted above a jagged lunar horizon, over a timeline of sunlight and Earth visibility.',
+    },
+    shot: {
+      src: 'lunar-navigator',
+      alt: 'The navigator at Connecting Ridge: the Sun two degrees and the Earth almost eight degrees above a jagged terrain horizon, with a timeline of sunlight and Earth visibility below.',
+      caption: 'Connecting Ridge on 22 December 2026. The Sun stays up all window; Earth comes and goes.',
+    },
+    sections: [
+      {
+        title: 'The question',
+        body: [
+          'A lander at the south pole needs sunlight for power and a view of Earth to talk to home. Both sit within a few degrees of the horizon there, so one ridge can block them for days. The challenge was to let someone compare sites and dates and see what each choice costs.',
+          'At one candidate region, Mons Mouton Plateau, slipping the landing by three days doubles the sunlight of a 6.5-day stay. On the same site, moving half a kilometer north takes it from 53% to 100%.',
+        ],
+      },
+      {
+        title: 'How it works',
+        body: [
+          "A Python pipeline takes Sun and Earth positions from NASA's SPICE toolkit and traces the skyline in 720 directions from each site over LOLA elevation models of the Moon.",
+          'The browser does the rest. Click anywhere south of 80.5° S and it computes the terrain horizon for that point in about a quarter of a second. Every scenario lives in the page link, so sharing one is copying the address.',
+        ],
+      },
+      {
+        title: 'Checking the numbers',
+        body: [
+          'A planning tool is only useful if it is right, so the results are compared with outside sources, and one of those checks runs live in your browser.',
+        ],
+        facts: [
+          ['Against JPL Horizons', 'Sun and Earth within 0.0002° across 832 values at 6 sites'],
+          ['Against published sunlight studies', '4 of 5 points within about 1 percentage point, the other within 2.6'],
+          ['Known limit', 'Terrain errors of a few meters can move a grazing sunrise by hours'],
+        ],
+      },
+    ],
+  },
+  {
     id: 'sentryd',
+    group: 'ai',
     name: 'sentryd',
     kind: 'Network anomaly detector',
     year: '2026',
@@ -19,7 +158,7 @@ export const PROJECTS = [
       'Replay a capture or listen live. Six rules look for port scans, ARP spoofing, command-and-control beacons, traffic spikes, known-bad ports and your own YAML signatures. Every alert comes with a confidence score and the numbers that set it off.',
     stack: ['Python', 'FastAPI', 'SQLite', 'scapy', 'Docker', 'pytest'],
     links: [{ label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/sentryd' }],
-    credit: 'Personal project, built with AI assistance.',
+    credit: 'Personal project. AI wrote most of the code.',
     thumb: {
       src: 'sentryd-card',
       alt: 'A sentryd case: a risk gauge at 77 out of 100, the factors behind the score, and a summary of the capture.',
@@ -61,61 +200,18 @@ $ sentryd alerts show 2
           'You work a case from the web console, a terminal dashboard or the command line, mark each alert with a verdict, and export the result as CSV, JSON or a Markdown report.',
         ],
       },
-    ],
-  },
-  {
-    id: 'lunar-navigator',
-    name: 'Lunar Landing Site Navigator',
-    kind: 'NASA Space Apps Challenge 2026',
-    year: 'Nov 2026',
-    summary: 'Compares lunar south pole landing sites by when they can see the Sun and Earth over the real terrain.',
-    intro:
-      'At the lunar south pole, a few days or a few kilometers decide whether a lander has power and a line home. This draws the Sun and Earth against the real horizon for any site and date, using NASA terrain and ephemeris data.',
-    stack: ['TypeScript', 'React', 'Python', 'NAIF SPICE', 'NumPy'],
-    links: [
-      { label: 'Open the live app', href: 'https://shackleton-ridge.netlify.app' },
-      { label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/lunar-landing-site-navigator' },
-    ],
-    credit: 'Built in a weekend by team Shackleton Ridge, with AI assistance. Not an official NASA product.',
-    thumb: {
-      src: 'lunar-navigator-card',
-      alt: 'The Sun and Earth plotted above a jagged lunar horizon, over a timeline of sunlight and Earth visibility.',
-    },
-    shot: {
-      src: 'lunar-navigator',
-      alt: 'The navigator at Connecting Ridge: the Sun two degrees and the Earth almost eight degrees above a jagged terrain horizon, with a timeline of sunlight and Earth visibility below.',
-      caption: 'Connecting Ridge on 22 December 2026. The Sun stays up all window; Earth comes and goes.',
-    },
-    sections: [
       {
-        title: 'The question',
+        title: 'How it was tested',
         body: [
-          'A lander at the south pole needs sunlight for power and a view of Earth to talk to home. Both sit within a few degrees of the horizon there, so one ridge can block them for days. The challenge was to let someone compare sites and dates and see what each choice costs.',
-          'At one candidate region, Mons Mouton Plateau, slipping the landing by three days doubles the sunlight of a 6.5-day stay. On the same site, moving half a kilometer north takes it from 53% to 100%.',
-        ],
-      },
-      {
-        title: 'How it works',
-        body: [
-          "A Python pipeline takes Sun and Earth positions from NASA's SPICE toolkit and traces the skyline in 720 directions from each site over LOLA elevation models of the Moon.",
-          'The browser does the rest. Click anywhere south of 80.5° S and it computes the terrain horizon for that point in about a quarter of a second. Every scenario lives in the page link, so sharing one is copying the address.',
-        ],
-      },
-      {
-        title: 'Checking the numbers',
-        body: [
-          'A planning tool is only useful if it is right, so the results are compared with outside sources, and one of those checks runs live in your browser.',
-        ],
-        facts: [
-          ['Against JPL Horizons', 'Sun and Earth within 0.0002° across 832 values at 6 sites'],
-          ['Against published sunlight studies', '4 of 5 points within about 1 percentage point, the other within 2.6'],
-          ['Known limit', 'Terrain errors of a few meters can move a grazing sunrise by hours'],
+          'There are 220 automated tests, and they run without a network. Rules are fed hand-built events and small captures, including one of ordinary traffic that has to raise no alerts.',
+          "One bug they now guard against: the demo attack came out in the wrong order. The scan touched a watched port on its way past, and that was counted as a separate, earlier stage. A hit that is one of a scan's own probes now counts as part of the scan.",
         ],
       },
     ],
   },
   {
     id: 'recurse',
+    group: 'ai',
     name: 'Recurse',
     kind: 'Learning app with spaced repetition',
     year: '2026',
@@ -128,7 +224,7 @@ $ sentryd alerts show 2
       { label: 'Open the live app', href: 'https://recurse-2ndl.netlify.app' },
       { label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/Recurse' },
     ],
-    credit: 'Personal project, built with AI assistance.',
+    credit: 'Personal project. AI wrote most of the code.',
     thumb: {
       src: 'recurse-card',
       alt: 'A Recurse lab with a simulated Cisco console on the left and passed checks on the right.',
@@ -162,55 +258,17 @@ $ sentryd alerts show 2
           'There is no account and no tracking. Progress stays in the browser and can be exported as a backup. It installs as an app and works offline.',
         ],
       },
-    ],
-  },
-  {
-    id: 'argus',
-    name: 'Argus',
-    kind: 'Live globe of public data feeds',
-    year: '2026',
-    summary:
-      'Plots aircraft, ships, satellites, earthquakes and internet telemetry on one globe, in a browser or a terminal.',
-    intro:
-      'One engine, several front ends: a 3D globe on a desktop or phone, and a full map drawn in braille characters for a terminal over SSH. API keys stay in a proxy, so the browser never sees them.',
-    stack: ['JavaScript', 'CesiumJS', 'Node.js', 'WebSocket', 'OAuth2'],
-    links: [{ label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/argus' }],
-    credit:
-      'Personal research project, built with AI assistance on top of the open-source gods-eye-view by Bilawal Sidhu (MIT).',
-    thumb: {
-      src: 'argus-card',
-      alt: 'The Argus globe showing the Americas with numbered aircraft around it.',
-    },
-    shot: {
-      src: 'argus-globe',
-      alt: 'The Argus globe in a browser: North and South America with numbered aircraft, a layer list on the left and a contact list on the right.',
-      caption: 'In a browser, on the built-in demo data.',
-    },
-    extraShot: {
-      src: 'argus',
-      height: 898,
-      alt: 'The Argus terminal version: a world map drawn in braille dots with aircraft, earthquakes and city names, and a list of data layers on the right.',
-      caption: 'The same engine in a terminal, also on demo data. No GPU needed.',
-    },
-    sections: [
       {
-        title: 'One engine, many screens',
+        title: 'How it was tested',
         body: [
-          'The data engine knows nothing about screens. Each front end is a separate shell on top of it: phone, desktop, terminal and an Android Auto view. Nothing in the core assumes a mouse, a keyboard or a desktop GPU.',
-          'Every layer follows the same steps. It fetches records, reduces them to an id, a position, a type and some details, then draws them. That is what lets aircraft, storms and BGP routing changes share one map.',
-        ],
-      },
-      {
-        title: 'Keys stay on the server side',
-        body: [
-          'Every feed goes through a local proxy that holds the API keys, handles OAuth2 tokens, and caps calls to metered services. The browser never sees a key.',
-          'It only reads data that is already public. It does not look up people, read license plates, or send traffic to a host.',
+          'Every coding challenge ships with a solution in JavaScript and one in Python, and a script runs both against all of its tests. That runs on every push, along with tests for the simulated console and a check of every topic file.',
         ],
       },
     ],
   },
   {
     id: 'switch-vis',
+    group: 'more',
     name: 'switch-vis',
     kind: 'Switch front-panel visualizer',
     year: '2026',
@@ -251,7 +309,54 @@ $ sentryd alerts show 2
     ],
   },
   {
+    id: 'argus',
+    group: 'more',
+    name: 'Argus',
+    kind: 'Live globe of public data feeds',
+    year: '2026',
+    summary:
+      'Plots aircraft, ships, satellites, earthquakes and internet telemetry on one globe, in a browser or a terminal.',
+    intro:
+      'One engine, several front ends: a 3D globe on a desktop or phone, and a full map drawn in braille characters for a terminal over SSH. API keys stay in a proxy, so the browser never sees them.',
+    stack: ['JavaScript', 'CesiumJS', 'Node.js', 'WebSocket', 'OAuth2'],
+    links: [{ label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/argus' }],
+    credit:
+      'Personal research project, built mostly by AI on top of the open-source gods-eye-view by Bilawal Sidhu (MIT).',
+    thumb: {
+      src: 'argus-card',
+      alt: 'The Argus globe showing the Americas with numbered aircraft around it.',
+    },
+    shot: {
+      src: 'argus-globe',
+      alt: 'The Argus globe in a browser: North and South America with numbered aircraft, a layer list on the left and a contact list on the right.',
+      caption: 'In a browser, on the built-in demo data.',
+    },
+    extraShot: {
+      src: 'argus',
+      height: 898,
+      alt: 'The Argus terminal version: a world map drawn in braille dots with aircraft, earthquakes and city names, and a list of data layers on the right.',
+      caption: 'The same engine in a terminal, also on demo data. No GPU needed.',
+    },
+    sections: [
+      {
+        title: 'One engine, many screens',
+        body: [
+          'The data engine knows nothing about screens. Each front end is a separate shell on top of it: phone, desktop, terminal and an Android Auto view. Nothing in the core assumes a mouse, a keyboard or a desktop GPU.',
+          'Every layer follows the same steps. It fetches records, reduces them to an id, a position, a type and some details, then draws them. That is what lets aircraft, storms and BGP routing changes share one map.',
+        ],
+      },
+      {
+        title: 'Keys stay on the server side',
+        body: [
+          'Every feed goes through a local proxy that holds the API keys, handles OAuth2 tokens, and caps calls to metered services. The browser never sees a key.',
+          'It only reads data that is already public. It does not look up people, read license plates, or send traffic to a host.',
+        ],
+      },
+    ],
+  },
+  {
     id: 'ks-light',
+    group: 'more',
     name: 'KS Light',
     kind: 'Bluetooth light control',
     year: '2025 - 2026',
@@ -292,6 +397,7 @@ $ sentryd alerts show 2
   },
   {
     id: 'bagley',
+    group: 'more',
     name: 'Bagley',
     kind: 'Local-first AI assistant',
     year: '2024 - present',
@@ -301,7 +407,7 @@ $ sentryd alerts show 2
       'Searches the web, works with your files, runs scheduled tasks and remembers what you tell it, using a model on your own machine. Anything that changes something waits for your approval, and every file edit can be undone.',
     stack: ['Python', 'FastAPI', 'WebSocket', 'SQLite', 'Ollama', 'MCP'],
     links: [{ label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/bagley-assistant' }],
-    credit: 'Personal project, built with AI assistance.',
+    credit: 'Personal project. AI wrote most of the code.',
     thumb: {
       src: 'bagley-card',
       alt: 'Bagley asking for permission before it writes a file, with Deny, Always allow and Allow buttons.',
@@ -330,42 +436,12 @@ $ sentryd alerts show 2
   },
 ]
 
-// Smaller or private work, listed below the featured projects.
+// Projects without a page here. Listed after the ones with `group: 'more'`.
 export const MORE_PROJECTS = [
   {
-    name: 'Autonomous rover',
-    kind: 'NASA NCAS 2026',
-    text: 'Gyro-corrected driving, obstacle detours, tape detection and path retrace for a LEGO EV3 rover. I wrote the code; a teammate handled design and math. The docs and simulator were AI-assisted.',
-    stack: 'Python, MicroPython, ev3dev',
-    href: 'https://github.com/H4ch1Net/NCAS26-RedGiant-Jarvis',
-  },
-  {
     name: 'Nexus',
-    kind: 'CTF and security toolkit',
-    text: 'A terminal toolkit that runs offline: identify ciphers and encodings, read image metadata, query logs, and recognize the language of a code snippet. Installs with pipx.',
-    stack: 'Python, DuckDB',
+    kind: 'Offline toolkit for ciphers, image metadata and logs',
     note: 'AI-assisted cleanup and tests',
     href: 'https://github.com/H4ch1Net/Nexus',
-  },
-  {
-    name: 'NERD',
-    kind: 'Network equipment inventory, at work',
-    text: 'A menu-driven command line over a JSON file for tracking switches, purchase orders, serial numbers and asset details. Standard library only.',
-    stack: 'Python',
-    note: 'Co-built with another apprentice',
-  },
-  {
-    name: 'Memory Threads',
-    kind: 'PS/NExT Vibe-a-thon 2026',
-    text: 'Turns a style, colors and artwork into four apparel mockups, with front and back views and export to PNG, PDF, PowerPoint and SVG.',
-    stack: 'React, Vite',
-    note: 'Private repo',
-  },
-  {
-    name: 'job-hunter',
-    kind: 'Job search automation',
-    text: 'Collects listings from Adzuna, USAJobs, The Muse and RemoteOK, scores them with a language model, and shows the results in a local dashboard.',
-    stack: 'Python, SQLite',
-    note: 'Private repo',
   },
 ]

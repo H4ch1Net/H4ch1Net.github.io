@@ -65,10 +65,10 @@ function Header({ current, hasLogs }) {
         </a>
         <nav aria-label="Main">
           <a href={`${home}#work`}>Projects</a>
-          <a href={`${home}#experience`}>Experience</a>
           <a className="top__extra" href={`${home}#results`}>
             Results
           </a>
+          <a href={`${home}#background`}>Background</a>
           {hasLogs && (
             <a className="top__extra" href="/logs/">
               Logs
@@ -114,26 +114,50 @@ export function Shot({ shot, sizes, eager, height = 1000 }) {
   )
 }
 
-// A full-width render from public/render/, made by art/switch.py. It sets the
-// scene and says nothing the text does not, so it has no description.
-export function Photo({ name, widths, phone, width, height, eager }) {
-  const set = (n, sizes, type) => sizes.map(w => `/render/${n}-${w}.${type} ${w}w`).join(', ')
+// A render from public/render/, made by art/route.py. Behind text it only sets
+// the scene, so it has no description unless one is given.
+export function Photo({ name, widths, phone, width, height, eager, alt = '', sizes = '100vw' }) {
+  const set = (n, all, type) => all.map(w => `/render/${n}-${w}.${type} ${w}w`).join(', ')
   return (
     <picture className="photo">
       {phone && <source media="(max-width: 799px)" type="image/avif" srcSet={set(`${name}-phone`, phone, 'avif')} />}
       {phone && <source media="(max-width: 799px)" type="image/webp" srcSet={set(`${name}-phone`, phone, 'webp')} />}
-      <source type="image/avif" srcSet={set(name, widths, 'avif')} />
+      <source type="image/avif" srcSet={set(name, widths, 'avif')} sizes={sizes} />
       <img
         src={`/render/${name}-${widths.at(-1)}.webp`}
         srcSet={set(name, widths, 'webp')}
-        sizes="100vw"
+        sizes={sizes}
         width={width}
         height={height}
-        alt=""
+        alt={alt}
         loading={eager ? 'eager' : 'lazy'}
         fetchPriority={eager ? 'high' : undefined}
         decoding="async"
       />
     </picture>
+  )
+}
+
+// Python, lightly colored. The pattern splits the text into comments, strings,
+// keywords, numbers and everything else.
+const PYTHON =
+  /(#.*|"[^"]*"|\b(?:def|return|if|elif|else|for|while|in|not|and|or|is|None|True|False)\b|\b\d+(?:\.\d+)?\b)/
+const tokenKind = t => (/^#/.test(t) ? 'c' : /^"/.test(t) ? 's' : /^\d/.test(t) ? 'n' : 'k')
+
+export function Code({ text, label }) {
+  return (
+    <pre className="terminal code" tabIndex={0} aria-label={label}>
+      <code>
+        {text.split(PYTHON).map((t, i) =>
+          i % 2 ? (
+            <span key={i} className={`code__${tokenKind(t)}`}>
+              {t}
+            </span>
+          ) : (
+            t
+          )
+        )}
+      </code>
+    </pre>
   )
 }

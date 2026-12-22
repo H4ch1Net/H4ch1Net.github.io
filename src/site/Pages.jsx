@@ -1,5 +1,7 @@
 import { PROJECTS } from '../content/projects.js'
-import { Shot, external } from './Layout.jsx'
+import { CERTS, COMPETITIONS, NCL_SEASONS, RESULTS, TIERS } from '../content/site.js'
+import { Code, Photo, Shot, external } from './Layout.jsx'
+import { RouteMap } from './RouteMap.jsx'
 
 export function ProjectPage({ project: p }) {
   const next = PROJECTS[(PROJECTS.indexOf(p) + 1) % PROJECTS.length]
@@ -21,8 +23,8 @@ export function ProjectPage({ project: p }) {
       </header>
 
       <figure className="wrap project__hero">
-        <Shot shot={p.shot} sizes="(min-width: 1340px) 1240px, 94vw" eager />
-        <figcaption>{p.shot.caption}</figcaption>
+        {p.map ? <RouteMap {...p.map} /> : <Shot shot={p.shot} sizes="(min-width: 1340px) 1240px, 94vw" eager />}
+        <figcaption>{(p.map ?? p.shot).caption}</figcaption>
       </figure>
 
       <div className="wrap project__body">
@@ -50,6 +52,13 @@ export function ProjectPage({ project: p }) {
                 <pre className="terminal" tabIndex={0} aria-label={`${p.name} terminal output`}>
                   {s.terminal}
                 </pre>
+              )}
+              {s.code && <Code text={s.code} label={`${p.name} source code: ${s.title}`} />}
+              {s.photo && (
+                <figure>
+                  <Photo {...s.photo} sizes="(min-width: 900px) 700px, 92vw" />
+                  <figcaption>{s.photo.caption}</figcaption>
+                </figure>
               )}
               {s.facts && (
                 <dl className="facts">
@@ -80,6 +89,92 @@ export function ProjectPage({ project: p }) {
         </a>
       </nav>
     </article>
+  )
+}
+
+export function ResultsPage() {
+  return (
+    <div className="wrap project__head">
+      <p className="back">
+        <a href="/#results">Home</a>
+      </p>
+      <h1>{RESULTS.page.title}</h1>
+      <p className="project__summary">{RESULTS.page.lede}</p>
+
+      <section className="ncl">
+        <h2 id="ncl-title">National Cyber League, season by season</h2>
+        <table aria-labelledby="ncl-title">
+          <thead>
+            <tr>
+              <th scope="col">Season</th>
+              <th scope="col">Team</th>
+              <th scope="col">Individual</th>
+            </tr>
+          </thead>
+          <tbody>
+            {NCL_SEASONS.map(s => (
+              <tr key={s.season}>
+                <th scope="row">{s.season}</th>
+                <Tier result={s.team} />
+                <Tier result={s.individual} />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <div className="lists">
+        <section>
+          <h2>Certifications</h2>
+          <ul className="rows">
+            {CERTS.map(c => (
+              <Row key={c.name} name={c.name} detail={c.detail} verify={c.verify} />
+            ))}
+          </ul>
+        </section>
+        <section>
+          <h2>Other competitions</h2>
+          <ul className="rows">
+            {COMPETITIONS.map(c => (
+              <Row key={c.name} name={c.name} detail={c.result} verify={c.verify} />
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  )
+}
+
+function Tier({ result }) {
+  const level = TIERS.indexOf(result.tier) + 1
+  return (
+    <td>
+      <a className="tier" href={result.verify} {...external}>
+        <span className="tier__bar" aria-hidden="true">
+          {TIERS.map((t, i) => (
+            <span key={t} className={i < level ? 'on' : undefined} />
+          ))}
+        </span>
+        <span className="tier__name">{result.label}</span>
+        {result.pct && <span className="tier__pct">{result.pct}</span>}
+      </a>
+    </td>
+  )
+}
+
+function Row({ name, detail, verify }) {
+  return (
+    <li>
+      <span>
+        {name}
+        {detail && <span className="muted">{detail}</span>}
+      </span>
+      {verify && (
+        <a href={verify} {...external} aria-label={`Verify ${name}`}>
+          Verify
+        </a>
+      )}
+    </li>
   )
 }
 

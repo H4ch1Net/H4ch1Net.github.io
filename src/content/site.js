@@ -1,4 +1,4 @@
-// Everything on the site that is not a project: who, where, results, contact.
+// Everything on the site that is not a project page: who, results, contact.
 // Privacy: name, email, GitHub and LinkedIn only. No phone number, no
 // street-level location. See AGENTS.md, "Content rules".
 
@@ -10,97 +10,90 @@ export const PROFILE = {
   email: 'h4ch1net@gmail.com',
   github: 'https://github.com/H4ch1Net',
   linkedin: 'https://linkedin.com/in/mauro-hernandez-rico',
-  region: 'Southern California',
   source: 'https://github.com/H4ch1Net/H4ch1Net.github.io',
-  // Start of the apprenticeship. The month is on record but not the day.
-  itSince: '2024-06',
 }
 
 export const META = {
-  title: 'Mauro (H4ch1Net) · Software for networks and security',
+  title: 'Mauro (H4ch1Net) · Computer science student, software projects',
   description:
-    'Mauro (H4ch1Net) is a computer science student and IT apprentice in Southern California who builds network and security software. See the projects, results and contact details.',
+    'Mauro (H4ch1Net) is a computer science student at CSUSB looking for software engineering roles. Projects include the code for an autonomous rover and a tool that sped up workstation setup.',
 }
 
 export const HERO = {
-  title: 'I write software for the networks I work on.',
-  lede: "I'm Mauro, a computer science student at CSUSB and an IT apprentice at Eisenhower Health, currently in the systems administration rotation. On my own time I build open-source security and network tools.",
-  seeking: "I'm looking for software engineering roles.",
+  // Non-breaking spaces keep the second sentence on one line.
+  title: "I'm Mauro. I\u00a0build\u00a0software.",
+  lede: "I'm a computer science student at California State University, San Bernardino, and I'm looking for software engineering roles.",
+  note: 'The green line is the route my rover code drives: out through six lanes, around an obstacle, then back the way it came. Recorded by running the program in a simulator.',
 }
 
 export const WORK = {
   title: 'Projects',
-  lede: 'Every screenshot here is the real program running, most of them on sample data. All seven were built with AI assistance, and each page has its credits.',
+  lede: 'Two to start with, then the ones I built with AI.',
 }
-
-export const EMPLOYER = {
-  name: 'Eisenhower Health',
-  program: 'IT apprenticeship',
-  blurb:
-    'a regional health system. The program rotates from the service desk through desktop support to systems administration, all under HIPAA.',
-}
-
-export const EXPERIENCE = [
-  {
-    role: 'Systems Administrator',
-    period: 'Jun 2025 - present',
-    points: [
-      'Helped deploy Cisco firmware and configurations to switches and access points for a new building.',
-      'Co-built NERD with another apprentice: a Python command line for network equipment inventory, covering switches, purchase orders, serial numbers and asset details.',
-    ],
-  },
-  {
-    role: 'IT Desktop Technician',
-    period: 'Sep 2024 - Jun 2025',
-    points: [
-      'Built an interactive PowerShell tool for setting up workstations: Active Directory groups, software by role, and Windows and driver updates.',
-      'Resolved 10 or more tickets a day, on site and by remote desktop, and managed the Active Directory objects and groups that Group Policy depends on.',
-      'Ran Windows 11 upgrades and device migrations, with certified data sanitization under healthcare data-handling policy.',
-    ],
-    imaging: true,
-  },
-  {
-    role: 'IT Service Desk',
-    period: 'Jun 2024 - Sep 2024',
-    points: ['Resolved 25 to 30 or more tickets a day in JIRA for clinical and administrative departments.'],
-  },
-]
 
 // Workstations imaged per run, before and after the PowerShell tool.
-export const IMAGING = {
-  title: 'Imaging workstations, before and after the tool',
-  before: { count: 4, label: 'At most 4 in 8 hours' },
-  after: { count: 16, label: 'Up to 16 at once, in 3 to 4 hours' },
+export const SETUP_TOOL = {
+  name: 'Workstation setup tool',
+  kind: 'PowerShell, for my IT team',
+  text: [
+    'Preparing new computers was slow work: at most 4 in 8 hours. I built an interactive tool that adds each one to the right Active Directory groups, installs the software for the role it will have, and runs the Windows and driver updates.',
+    'With it, the team could do up to 16 at once in 3 to 4 hours.',
+  ],
+  note: 'Internal tool, no public code',
+  chart: {
+    title: 'Workstations per run',
+    of: 16,
+    before: { count: 4, label: 'Before: at most 4 in 8 hours' },
+    after: { count: 16, label: 'After: up to 16 in 3 to 4 hours' },
+  },
 }
 
-export const LEADERSHIP = {
-  role: 'President, CODIS Cybersecurity Club',
-  org: 'College of the Desert',
-  period: '2026',
-  points: [
-    'Lead the competitive team through regional and national CTF events, and handle registration, logistics and team placement.',
-    'Run a weekly training program led by team captains: web exploitation, forensics, Wireshark, binary exploitation, reverse engineering, hash cracking, and prep for A+, Network+ and Security+.',
+export const AI_WORK = {
+  title: 'Built with AI',
+  lede: 'AI wrote most of the code in these. Each page covers how it works and how it was tested.',
+}
+
+export const BACKGROUND = {
+  title: 'Background',
+  rows: [
+    {
+      title: 'Computer science student',
+      detail: 'Expected 2029',
+      points: [
+        "California State University, San Bernardino: B.S. in Computer Science. Dean's List, College of Natural Sciences, Spring 2026.",
+        'College of the Desert, dual-enrolled: A.S. in Computer Information Systems, expected 2027.',
+      ],
+    },
+    {
+      title: 'IT apprentice',
+      detail: 'Eisenhower Health, Jun 2024 - present',
+      points: [
+        'Started on the service desk, moved to desktop support, and now work in systems administration.',
+        'Built the workstation setup tool above, and co-built NERD with another apprentice: a Python command line that tracks switches, purchase orders and serial numbers.',
+      ],
+    },
+    {
+      title: 'President, CODIS Cybersecurity Club',
+      detail: 'College of the Desert, 2026',
+      points: ['Lead the competition team and run its weekly training program.'],
+    },
+    {
+      title: 'Languages and tools',
+      points: [
+        'Python, JavaScript, SQL, PowerShell, Bash, C++ and C#. FastAPI, React, Vite, SQLite, Docker, pytest and Git.',
+        'From IT and security: Linux, Wireshark, Burp Suite, Active Directory and Cisco IOS.',
+      ],
+    },
   ],
 }
 
-export const EDUCATION = [
-  {
-    degree: 'B.S. Computer Science',
-    school: 'California State University, San Bernardino',
-    period: 'Expected 2029',
-    note: "Dean's List, College of Natural Sciences, Spring 2026",
-  },
-  {
-    degree: 'A.S. Computer Information Systems',
-    school: 'College of the Desert',
-    period: 'Expected 2027',
-    note: 'Dual-enrolled',
-  },
-]
-
 export const RESULTS = {
-  title: 'Competition results',
-  lede: 'Capture-the-flag competitions since 2022. National Cyber League results link to their official verification pages.',
+  title: 'Results',
+  more: 'All results and certifications',
+  page: {
+    title: 'Results and certifications',
+    lede: 'Security competitions since 2022, and the certifications I hold or am working on. Each Verify link opens the official record.',
+  },
 }
 
 export const HONORS = [
@@ -201,35 +194,8 @@ export const CERTS = [
   { name: 'Cisco CCNA', detail: 'In progress' },
 ]
 
-export const TOOLBOX = [
-  {
-    title: 'Software',
-    groups: [
-      'Python, JavaScript, SQL, PowerShell, Bash, C++, C#',
-      'FastAPI, React, Vite, SQLite, Docker, pytest, Git',
-      'REST APIs, LLM APIs and tool calling',
-    ],
-  },
-  {
-    title: 'Security',
-    groups: [
-      'Wireshark, Burp Suite, Metasploit, Nmap, John the Ripper, Gobuster, Autopsy, CyberChef',
-      'Packet and log analysis, forensics, OSINT, vulnerability assessment',
-      'MITRE ATT&CK, OWASP Top 10',
-    ],
-  },
-  {
-    title: 'Infrastructure',
-    groups: [
-      'Cisco IOS, VLANs, DNS, DHCP, SNMP, VPN, Cisco Modeling Labs',
-      'Active Directory, Group Policy, Windows Server, Windows 10 and 11, VMware',
-      'Linux (Ubuntu, Kali), Raspberry Pi, ESP32, Arduino',
-    ],
-  },
-]
-
 export const CONTACT = {
-  title: "Let's build something that stays up.",
-  lede: "I'm looking for software engineering opportunities, especially where reliability and security matter. Email is the fastest way to reach me. I speak English and Spanish.",
+  title: 'Get in touch',
+  lede: "I'm looking for software engineering roles. Email is the fastest way to reach me. I speak English and Spanish.",
   resume: 'Résumé available on request.',
 }

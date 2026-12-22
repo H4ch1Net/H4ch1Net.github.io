@@ -1,6 +1,7 @@
 # h4ch1.net - AGENTS.md
 
 ## Stack
+
 - Static HTML, rendered at build time. React 19 is a dev dependency used only as a template
   language (`renderToStaticMarkup`). No React code reaches the browser.
 - Vite 8 for the dev server and bundling, with one local plugin (`scripts/static-pages.js`).
@@ -8,35 +9,41 @@
 - Plain CSS. No Tailwind, no component library, no animation or 3D library in the browser.
 - Self-hosted fonts in `public/fonts/` (Geist, JetBrains Mono; Latin subsets, SIL OFL). No
   third-party requests of any kind: the content policy blocks them.
-- The hero and contact photos are rendered in Blender from `art/switch.py`. The files are committed,
-  so the build never needs Blender.
+- The hero and contact pictures are rendered in Blender by `art/route.py`. The files are committed, so
+  the build never needs Blender.
 - Deployed to GitHub Pages at h4ch1.net by `.github/workflows/deploy.yml` on push to `main`.
 
 ## Commands
+
 ```bash
 npm run dev      # dev server on localhost:5173
 npm test         # unit tests (node --test)
 npm run check    # tests + build + check of the built pages; must pass before committing
 ```
+
 Also look at the change at a desktop width and at about 390px.
 
 ## File structure
+
 ```
 art/
-  switch.py         the Blender scene: a 48-port switch, its cables, lights and cameras
+  trace.py          runs the rover's program in its simulator and records where it goes
+  route.json        that recording
+  route.py          the Blender scene: the route as a long-exposure photo
   develop.py        turns the renders into public/render/
 public/
   fonts/            woff2 files + OFL.txt
-  render/           the photos made by art/, AVIF with a WebP fallback
+  render/           the pictures made by art/, AVIF with a WebP fallback
   work/             project captures at 1600 and 800 pixels wide; `-card` ones are closer crops
   cards/            1200x630 link-preview images, one per page
 src/
   content/
-    site.js         everything that is not a project: profile, hero, experience, results, contact
-    projects.js     the seven featured projects and the shorter "Also built" list
+    site.js         everything that is not a project page: hero, setup tool, background, results, contact
+    projects.js     the projects, in three groups: lead, ai and more
+    route.json      the rover's route for the map on its page, written by art/trace.py
     logs/*.md       log entries
-  site/             JSX templates: Layout, Home, Pages (project, logs, 404), render (routes)
-  client/main.js    all the browser code: CSS imports, copy button, blinking link lights
+  site/             JSX templates: Layout, Home, Pages (project, results, logs, 404), RouteMap, render (routes)
+  client/main.js    all the browser code: CSS imports and the copy button
   styles/           base.css (tokens, shared pieces), pages.css (everything else)
   Reflection.jsx/css  an unrelated coursework page, not part of the site or the build
 scripts/            static-pages.js, check-dist.js, make-shots.py, make-images.js
@@ -44,13 +51,16 @@ tests/              node --test files
 ```
 
 ## Content
+
 All page copy lives in `src/content/`. Editing it never needs a change to a template.
 
 **Log entries:** add one `.md` file to `src/content/logs/` (see `_template.md`). Files starting with
 `_` are skipped. The Logs page and its links only exist when there is at least one entry.
 
 **Adding a project:**
-1. Add an entry to `PROJECTS` in `projects.js`.
+
+1. Add an entry to `PROJECTS` in `projects.js`. `group: 'lead'` is for work written mostly by hand and
+   gets the most room. `'ai'` is a card and needs a section on how it was tested. `'more'` is one line.
 2. Capture the real program at double pixel density, in its dark theme. Use sample or simulated data
    and check that nothing personal is visible.
 3. Add two lines to `scripts/make-shots.py`: the whole screen at 16:10, and a 5:3 `-card` crop of the
@@ -62,9 +72,13 @@ All page copy lives in `src/content/`. Editing it never needs a change to a temp
 the `CONTACT.resume` line in `Home.jsx` into a link to `/resume.pdf`.
 
 ## Content rules
+
 - Accuracy: every claim must match the résumé or a public repo. No embellishment, no false precision,
-  and no authorship claims about the site itself. Projects say when they were AI-assisted, when they
+  and no authorship claims about the site itself. Projects say how much AI wrote, when they
   were team work, and what they are based on.
+- Lead with software. The site is for software engineering roles; IT work is background, not the pitch.
+- Code shown on a page is copied exactly from the public repo it links to. Update it when that changes.
+- The rover's route comes from a simulator that was not checked against the real rover. Say so.
 - Project pictures are captures of the real programs. Do not replace them with mockups.
 - No em dashes in visible text (tested).
 - Never commit `job-hunter`'s `criteria.yaml` or any file containing personal pay floor / scoring
@@ -82,6 +96,7 @@ the `CONTACT.resume` line in `Home.jsx` into a link to `/resume.pdf`.
 - Keep the verify links in `site.js` exactly as they are (CERTS, HONORS, NCL_SEASONS, COMPETITIONS).
 
 ## About me (use this content accurately)
+
 - Name: Mauro / Handle: H4ch1Net
 - CS student at California State University, San Bernardino (CSUSB), B.S. Computer Science
   anticipated 2029 (Dean's List, College of Natural Sciences, Spring 2026)
@@ -95,13 +110,14 @@ the `CONTACT.resume` line in `Home.jsx` into a link to `/resume.pdf`.
 - Bilingual: English and Spanish
 
 ## Design system
-Dark, precise and quiet. Photographs of real-looking hardware set the scene, captures of the real
+
+Dark, precise and quiet. One picture made from real data sets the scene, code and captures of the real
 programs do the talking, and the type stays out of the way.
 
 - Dark only. Colors are tokens at the top of `base.css`: ground #0a0a0a, raised #121313, ink #f0f1f0,
   body #b9bcbb, muted #8d9190, hairlines #232525.
-- The accent is #00e38c. It means something is live or passed: link lights, focus, the top tier, the
-  "after" bar. Never use it for headings, buttons or decoration.
+- The accent is #00e38c. It means the rover's route, focus, or a result that was reached: the top tier,
+  the "after" row. Never use it for headings, buttons or decoration.
 - Type: Geist, weight 500 for headings with tight tracking, 400 for text. JetBrains Mono only for
   terminal text. Sentence case everywhere; no uppercase labels.
 - Structure comes from hairlines and space. Captures get a 1px border and a 10px radius, never a
@@ -110,18 +126,22 @@ programs do the talking, and the type stays out of the way.
 - Text must pass WCAG AA. Status is never shown by color alone.
 
 ## Photos
+
 ```bash
 pip install bpy==5.3.1 pillow
-python art/switch.py renders/ hero --scale 0.4   # quick look
-python art/switch.py renders/                    # all five, about 15 minutes on 4 cores
+python art/trace.py path/to/NCAS26-RedGiant-Jarvis   # only when the rover's program changes
+python art/route.py renders/ hero --scale 0.33       # quick look
+python art/route.py renders/                         # all four, about 6 minutes on 4 cores
 python art/develop.py renders/
 ```
-Frame new views so the place where text goes is plain metal, then darken it with a gradient in CSS.
+
+Frame new views so the place where text goes is bare floor, then darken it with a gradient in CSS.
 
 ## Coding rules
+
 - Templates are JSX: use `className`, no inline `style={{}}` (the content policy blocks it).
-- Motion is small and short. The link lights blink for under five seconds after the page loads, and
-  not at all with `prefers-reduced-motion`, on phones or with data saver on.
+- Motion is small and short. The map on the rover page draws its route once, in under five seconds, and
+  is simply there with `prefers-reduced-motion`.
 - Pages must work without JavaScript. Controls that need it start `hidden`.
 - Default to zero new dependencies. Prefer a small hand-written function over a library.
 - No inline scripts. The content policy blocks them.

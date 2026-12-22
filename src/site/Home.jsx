@@ -1,32 +1,18 @@
 import { MORE_PROJECTS, PROJECTS } from '../content/projects.js'
-import {
-  CERTS,
-  COMPETITIONS,
-  CONTACT,
-  EDUCATION,
-  EMPLOYER,
-  EXPERIENCE,
-  HERO,
-  HONORS,
-  IMAGING,
-  LEADERSHIP,
-  NCL_SEASONS,
-  PROFILE,
-  RESULTS,
-  TIERS,
-  TOOLBOX,
-  WORK,
-} from '../content/site.js'
-import { Photo, Shot, external } from './Layout.jsx'
+import { AI_WORK, BACKGROUND, CONTACT, HERO, HONORS, PROFILE, RESULTS, SETUP_TOOL, WORK } from '../content/site.js'
+import { Code, Photo, Shot, external } from './Layout.jsx'
+
+const inGroup = name => PROJECTS.filter(p => p.group === name)
+const liveLink = p => p.links.find(l => /live/i.test(l.label))
+const sourceLink = p => p.links.find(l => /source/i.test(l.label))
 
 export function Home({ logs }) {
   return (
     <>
       <Hero />
       <Work />
-      <Experience />
       <Results />
-      <Toolbox />
+      <Background />
       {logs.length > 0 && <LogsTeaser logs={logs} />}
       <Contact />
     </>
@@ -37,21 +23,23 @@ export function Home({ logs }) {
 
 function Hero() {
   return (
-    <section className="hero" aria-labelledby="title" data-lights>
+    <section className="hero" aria-labelledby="title">
       <Photo name="hero" widths={[1200, 1800, 2400]} phone={[780, 1170]} width="2400" height="1350" eager />
-      <div className="wrap hero__text">
-        <h1 id="title">{HERO.title}</h1>
-        <p className="hero__lede">{HERO.lede}</p>
-        <p className="hero__lede">
-          <strong>{HERO.seeking}</strong>
-        </p>
-        <p className="actions">
-          <a className="button" href={`mailto:${PROFILE.email}`}>
-            Email me
-          </a>
-          <a className="button button--plain" href="#work">
-            See the projects
-          </a>
+      <div className="wrap hero__in">
+        <div>
+          <h1 id="title">{HERO.title}</h1>
+          <p className="hero__lede">{HERO.lede}</p>
+          <p className="actions">
+            <a className="button" href={`mailto:${PROFILE.email}`}>
+              Email me
+            </a>
+            <a className="button button--plain" href="#work">
+              See the projects
+            </a>
+          </p>
+        </div>
+        <p className="hero__note">
+          {HERO.note} <a href="/work/rover/">How it works</a>
         </p>
       </div>
     </section>
@@ -68,33 +56,57 @@ function Work() {
           <h2 id="work-title">{WORK.title}</h2>
           <p>{WORK.lede}</p>
         </header>
+
+        {inGroup('lead').map(p => (
+          <article className="feature" key={p.id}>
+            <div className="feature__text">
+              <h3>
+                <a href={`/work/${p.id}/`}>{p.name}</a>
+              </h3>
+              <p className="muted">
+                {p.kind}, {p.year}
+              </p>
+              {p.home.map(t => (
+                <p key={t}>{t}</p>
+              ))}
+              <p className="links">
+                <a href={`/work/${p.id}/`}>How it works</a>
+                <a href={sourceLink(p).href} {...external} aria-label={`${p.name} source on GitHub`}>
+                  Source
+                </a>
+              </p>
+            </div>
+            <Code text={p.sections.find(s => s.title === 'Getting home').code} label="How the rover reverses a move" />
+          </article>
+        ))}
+
+        <SetupTool />
+
+        <header className="section__head section__head--sub">
+          <h3>{AI_WORK.title}</h3>
+          <p>{AI_WORK.lede}</p>
+        </header>
         <div className="cards">
-          {PROJECTS.map((p, i) => (
-            <Card key={p.id} project={p} wide={i === 0} />
+          {inGroup('ai').map(p => (
+            <Card key={p.id} project={p} />
           ))}
         </div>
 
-        <h3 className="more__title">Also built</h3>
-        <ul className="more">
+        <ul className="more" aria-label="More projects">
+          {inGroup('more').map(p => (
+            <li key={p.id}>
+              <a href={`/work/${p.id}/`}>{p.name}</a>
+              <span>{p.kind}</span>
+              <span className="muted">Built with AI</span>
+            </li>
+          ))}
           {MORE_PROJECTS.map(p => (
             <li key={p.name}>
-              <div>
-                <h4>
-                  {p.href ? (
-                    <a href={p.href} {...external}>
-                      {p.name}
-                    </a>
-                  ) : (
-                    p.name
-                  )}
-                </h4>
-                <p className="muted">{p.kind}</p>
-              </div>
-              <p>{p.text}</p>
-              <p className="muted">
-                {p.stack}
-                {p.note && <span>{p.note}</span>}
-              </p>
+              <a href={p.href} {...external}>
+                {p.name}
+              </a>
+              <span>{p.kind}</span>
+              <span className="muted">{p.note}</span>
             </li>
           ))}
         </ul>
@@ -103,116 +115,55 @@ function Work() {
   )
 }
 
-function Card({ project: p, wide }) {
-  const live = p.links.find(l => /live/i.test(l.label))
-  const source = p.links.find(l => /source/i.test(l.label))
+function SetupTool() {
+  const { name, kind, text, note, chart } = SETUP_TOOL
   return (
-    <article className={`card${wide ? ' card--wide' : ''}`}>
-      <Shot
-        shot={p.thumb}
-        height={wide ? 667 : 960}
-        sizes={wide ? '(min-width: 1340px) 1240px, 94vw' : '(min-width: 1340px) 604px, (min-width: 760px) 46vw, 94vw'}
-      />
-      <div className="card__text">
-        <div>
-          <h3>
-            <a href={`/work/${p.id}/`}>{p.name}</a>
-          </h3>
-          <p className="muted">
-            {p.kind}, {p.year}
-          </p>
-        </div>
-        <div>
-          <p>{p.summary}</p>
-          <p className="links">
-            {live && (
-              <a href={live.href} {...external} aria-label={`Open ${p.name}, live app`}>
-                Live app
-              </a>
-            )}
-            <a href={source.href} {...external} aria-label={`${p.name} source on GitHub`}>
-              Source
-            </a>
-          </p>
-        </div>
+    <article className="feature">
+      <div className="feature__text">
+        <h3>{name}</h3>
+        <p className="muted">{kind}</p>
+        {text.map(t => (
+          <p key={t}>{t}</p>
+        ))}
+        <p className="muted">{note}</p>
       </div>
+      <figure className="runs">
+        <figcaption>{chart.title}</figcaption>
+        {[chart.before, chart.after].map(run => (
+          <div className="runs__row" key={run.label}>
+            <p>{run.label}</p>
+            <div aria-hidden="true">
+              {Array.from({ length: chart.of }, (_, i) => (
+                <span key={i} className={i < run.count ? 'on' : undefined} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </figure>
     </article>
   )
 }
 
-/* Experience --------------------------------------------------------- */
-
-function Experience() {
+function Card({ project: p }) {
+  const live = liveLink(p)
   return (
-    <section id="experience" className="section" aria-labelledby="xp-title">
-      <div className="wrap">
-        <header className="section__head">
-          <h2 id="xp-title">Experience</h2>
-          <p>
-            {EMPLOYER.program} at {EMPLOYER.name}, {EMPLOYER.blurb}
-          </p>
-        </header>
-        <ol className="jobs">
-          {EXPERIENCE.map(job => (
-            <li key={job.role}>
-              <div>
-                <h3>{job.role}</h3>
-                <p className="muted">{job.period}</p>
-              </div>
-              <div>
-                <ul className="points">
-                  {job.points.map(p => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-                {job.imaging && <Imaging />}
-              </div>
-            </li>
-          ))}
-          <li>
-            <div>
-              <h3>{LEADERSHIP.role}</h3>
-              <p className="muted">
-                {LEADERSHIP.org}, {LEADERSHIP.period}
-              </p>
-            </div>
-            <ul className="points">
-              {LEADERSHIP.points.map(p => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
-          </li>
-          {EDUCATION.map(e => (
-            <li key={e.degree}>
-              <div>
-                <h3>{e.degree}</h3>
-                <p className="muted">{e.period}</p>
-              </div>
-              <p>
-                {e.school}. {e.note}.
-              </p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  )
-}
-
-function Imaging() {
-  const most = IMAGING.after.count
-  return (
-    <figure className="imaging">
-      <figcaption>{IMAGING.title}</figcaption>
-      {[IMAGING.before, IMAGING.after].map(r => (
-        <div className="imaging__row" key={r.label}>
-          <svg viewBox={`0 0 ${most} 1`} preserveAspectRatio="none" aria-hidden="true">
-            <rect width={r.count} height="1" />
-          </svg>
-          <p>{r.label}</p>
-        </div>
-      ))}
-    </figure>
+    <article className="card">
+      <Shot shot={p.thumb} height={960} sizes="(min-width: 1340px) 390px, (min-width: 800px) 30vw, 94vw" />
+      <h3>
+        <a href={`/work/${p.id}/`}>{p.name}</a>
+      </h3>
+      <p>{p.summary}</p>
+      <p className="links">
+        {live && (
+          <a href={live.href} {...external} aria-label={`Open ${p.name}, live app`}>
+            Live app
+          </a>
+        )}
+        <a href={sourceLink(p).href} {...external} aria-label={`${p.name} source on GitHub`}>
+          Source
+        </a>
+      </p>
+    </article>
   )
 }
 
@@ -224,9 +175,10 @@ function Results() {
       <div className="wrap">
         <header className="section__head">
           <h2 id="results-title">{RESULTS.title}</h2>
-          <p>{RESULTS.lede}</p>
+          <p>
+            <a href="/results/">{RESULTS.more}</a>
+          </p>
         </header>
-
         <ul className="honors">
           {HONORS.map(h => (
             <li key={h.title}>
@@ -243,102 +195,35 @@ function Results() {
             </li>
           ))}
         </ul>
-
-        <div className="ncl">
-          <h3 id="ncl-title">National Cyber League, season by season</h3>
-          <table aria-labelledby="ncl-title">
-            <thead>
-              <tr>
-                <th scope="col">Season</th>
-                <th scope="col">Team</th>
-                <th scope="col">Individual</th>
-              </tr>
-            </thead>
-            <tbody>
-              {NCL_SEASONS.map(s => (
-                <tr key={s.season}>
-                  <th scope="row">{s.season}</th>
-                  <Tier result={s.team} />
-                  <Tier result={s.individual} />
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="lists">
-          <div>
-            <h3>Certifications</h3>
-            <ul className="rows">
-              {CERTS.map(c => (
-                <Row key={c.name} name={c.name} detail={c.detail} verify={c.verify} />
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h3>Other competitions</h3>
-            <ul className="rows">
-              {COMPETITIONS.map(c => (
-                <Row key={c.name} name={c.name} detail={c.result} verify={c.verify} />
-              ))}
-            </ul>
-          </div>
-        </div>
       </div>
     </section>
   )
 }
 
-function Tier({ result }) {
-  const level = TIERS.indexOf(result.tier) + 1
-  return (
-    <td>
-      <a className="tier" href={result.verify} {...external}>
-        <span className="tier__bar" aria-hidden="true">
-          {TIERS.map((t, i) => (
-            <span key={t} className={i < level ? 'on' : undefined} />
-          ))}
-        </span>
-        <span className="tier__name">{result.label}</span>
-        {result.pct && <span className="tier__pct">{result.pct}</span>}
-      </a>
-    </td>
-  )
-}
+/* Background --------------------------------------------------------- */
 
-function Row({ name, detail, verify }) {
+function Background() {
   return (
-    <li>
-      <span>
-        {name}
-        {detail && <span className="muted">{detail}</span>}
-      </span>
-      {verify && (
-        <a href={verify} {...external} aria-label={`Verify ${name}`}>
-          Verify
-        </a>
-      )}
-    </li>
-  )
-}
-
-function Toolbox() {
-  return (
-    <section className="section" aria-labelledby="tools-title">
+    <section id="background" className="section" aria-labelledby="background-title">
       <div className="wrap">
         <header className="section__head">
-          <h2 id="tools-title">Tools I use</h2>
+          <h2 id="background-title">{BACKGROUND.title}</h2>
         </header>
-        <div className="tools">
-          {TOOLBOX.map(col => (
-            <div key={col.title}>
-              <h3>{col.title}</h3>
-              {col.groups.map(g => (
-                <p key={g}>{g}</p>
-              ))}
-            </div>
+        <ul className="jobs">
+          {BACKGROUND.rows.map(row => (
+            <li key={row.title}>
+              <div>
+                <h3>{row.title}</h3>
+                {row.detail && <p className="muted">{row.detail}</p>}
+              </div>
+              <div className="points">
+                {row.points.map(t => (
+                  <p key={t}>{t}</p>
+                ))}
+              </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   )
@@ -368,7 +253,7 @@ function LogsTeaser({ logs }) {
 function Contact() {
   return (
     <section id="contact" className="contact" aria-labelledby="contact-title">
-      <Photo name="close" widths={[1200, 1800, 2400]} width="2400" height="1100" />
+      <Photo name="turn" widths={[1200, 1800, 2400]} width="2400" height="1100" />
       <div className="wrap contact__text">
         <h2 id="contact-title">{CONTACT.title}</h2>
         <div>

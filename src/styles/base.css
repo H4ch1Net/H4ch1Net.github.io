@@ -1,5 +1,5 @@
-/* Tokens, type and shared pieces. The site is dark only. Green is kept for
-   things that are live: link lights, focus and the one cable in the photos. */
+/* Tokens, type and shared pieces. The site is dark only. Green is kept for the
+   rover's route, focus, and results that were reached. */
 
 @font-face {
   font-family: 'Geist';
@@ -310,6 +310,22 @@ a:hover {
   font: 400 0.8438rem/1.7 var(--mono);
   letter-spacing: 0;
   font-variant-ligatures: none;
+}
+.code code {
+  font: inherit;
+}
+.code__k {
+  color: #8d9190;
+}
+.code__s {
+  color: #d9c9a3;
+}
+.code__n {
+  color: #a9c7e8;
+}
+.code__c {
+  color: var(--muted);
+  font-style: italic;
 }
 
 @media (max-width: 799px) {
