@@ -192,18 +192,19 @@ export function startRack(root, { cables, spare, info }) {
 
   function onDown(e) {
     const el = e.target.closest('[role="button"]')
-    if (!el || e.button !== 0) return
+    if (!el || e.button !== 0 || drag) return
     e.preventDefault()
     el.focus({ preventScroll: true, focusVisible: false })
     const start = point(e)
-    drag = { id: el.dataset.plug, end: el.dataset.end, el, start, moved: false }
+    drag = { pointer: e.pointerId, id: el.dataset.plug, end: el.dataset.end, el, start, moved: false }
     el.setPointerCapture(e.pointerId)
     el.addEventListener('pointermove', onMove)
-    el.addEventListener('pointerup', onUp, { once: true })
-    el.addEventListener('pointercancel', onUp, { once: true })
+    el.addEventListener('pointerup', onUp)
+    el.addEventListener('pointercancel', onUp)
   }
 
   function onMove(e) {
+    if (e.pointerId !== drag?.pointer) return
     const at = point(e)
     if (!drag.moved) {
       if (Math.hypot(at.x - drag.start.x, at.y - drag.start.y) < 5) return
@@ -226,14 +227,18 @@ export function startRack(root, { cables, spare, info }) {
     wake()
   }
 
-  function onUp() {
+  function onUp(e) {
+    if (e.pointerId !== drag?.pointer) return
     const { id, end, el, moved, near } = drag
     el.removeEventListener('pointermove', onMove)
+    el.removeEventListener('pointerup', onUp)
+    el.removeEventListener('pointercancel', onUp)
     svg.querySelector('.is-target')?.classList.remove('is-target')
     root.classList.remove('is-dragging')
     drag = null
-    if (!moved) toggle(id, end)
-    else if (!near || !attach(id, end, near.n)) drop(id)
+    if (!moved) {
+      if (e.type === 'pointerup') toggle(id, end)
+    } else if (!near || !attach(id, end, near.n)) drop(id)
   }
 
   /* Words ------------------------------------------------------------ */

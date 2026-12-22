@@ -332,6 +332,7 @@ export const MORE_PROJECTS = [
     kind: 'CTF and security toolkit',
     text: 'A terminal toolkit that runs offline: identify ciphers and encodings, read image metadata, query logs, and recognize the language of a code snippet. Installs with pipx.',
     stack: 'Python, DuckDB',
+    note: 'AI-assisted cleanup and tests',
     href: 'https://github.com/H4ch1Net/Nexus',
   },
   {
