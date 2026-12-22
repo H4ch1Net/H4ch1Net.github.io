@@ -20,3 +20,8 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run check
+      - name: Open the built site in a browser
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+          node scripts/smoke.js

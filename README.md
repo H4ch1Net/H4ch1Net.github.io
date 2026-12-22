@@ -7,8 +7,8 @@ My portfolio: **[h4ch1.net](https://h4ch1.net)**
 ## How it works
 
 The site is plain HTML, written at build time. React is used only as a template language during the
-build, so nothing from it reaches the browser. What does is under 1 kB of JavaScript (gzipped), and
-every page can be read without it.
+build, so nothing from it reaches the browser. There are no runtime dependencies, and every page can be
+read without JavaScript.
 
 The picture on the home page is a render of real data. [`art/trace.py`](art/trace.py) runs the program
 from my [rover project](https://github.com/H4ch1Net/NCAS26-RedGiant-Jarvis) in its simulator and records
@@ -16,16 +16,21 @@ where the rover goes. [`art/route.py`](art/route.py) then draws that route in Bl
 photo: the line is brighter where the rover moves slowly. The rover is modeled from photos of the real one
 in [`art/rover.py`](art/rover.py).
 
+A live version then takes over from the picture. [`src/client/scene/`](src/client/scene) draws the same rover
+and floor with WebGL2, about 20 kB of code in all and no 3D library, and drives it home as you scroll by undoing its
+list of moves, the way the real program does. Visitors who ask for less motion get the picture.
+
 | Path                      | What it is                                                       |
 | ------------------------- | ---------------------------------------------------------------- |
-| `src/content/`            | All the words: projects, background, results, log entries        |
+| `src/content/`            | All the words: projects, experience, results, log entries        |
 | `src/site/`               | Page templates (JSX), rendered to HTML                           |
-| `src/client/main.js`      | All the browser code                                             |
+| `src/client/`             | The browser code: clips, charts, badges and the live scene       |
 | `src/styles/`             | Plain CSS                                                        |
 | `art/`                    | Records the rover's route and renders it with the rover          |
 | `scripts/static-pages.js` | Vite plugin that renders the pages, sitemap and content policy   |
 | `scripts/check-dist.js`   | Checks the built pages for dead links, missing alt text and more |
 | `scripts/make-shots.py`   | Cuts the project captures to size                                |
+| `scripts/smoke.js`        | Opens the built site in a browser and checks the live parts      |
 | `scripts/make-images.js`  | Draws the link-preview cards and icons                           |
 
 ## Working on it

@@ -1,6 +1,6 @@
 """Turn the renders from route.py into the files in public/render/.
 
-    python art/develop.py renders/
+    python art/develop.py renders/ [name ...]
 """
 
 import sys
@@ -13,8 +13,7 @@ OUT = Path(__file__).resolve().parent.parent / "public" / "render"
 WIDTHS = {
     "hero": (2400, 1800, 1200),
     "hero-phone": (1170, 780),
-    "home": (1600, 800),
-    "turn": (2400, 1800, 1200),
+    "home": (2400, 1800, 1200),
 }
 
 
@@ -30,9 +29,10 @@ def develop(photo):
     return Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8))
 
 
-def main(renders):
+def main(renders, *names):
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, widths in WIDTHS.items():
+    for name in names or WIDTHS:
+        widths = WIDTHS[name]
         photo = develop(Image.open(renders / f"{name}.png").convert("RGB"))
         for width in widths:
             small = photo.resize((width, round(photo.height * width / photo.width)), Image.LANCZOS)
@@ -41,4 +41,4 @@ def main(renders):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), *sys.argv[2:])

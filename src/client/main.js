@@ -1,4 +1,5 @@
-// All the JavaScript the site ships. Every page works without it.
+// Every page works without JavaScript. The live scene and the badges are loaded
+// only where they can run.
 import '../styles/base.css'
 import '../styles/pages.css'
 
@@ -51,3 +52,44 @@ for (const video of document.querySelectorAll('.clip video')) {
     { threshold: 0.4 }
   ).observe(video)
 }
+
+/* Charts that run once, when they are first seen ------------------------ */
+
+const reveal = new IntersectionObserver(
+  entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue
+      target.classList.add('is-seen')
+      reveal.unobserve(target)
+    }
+  },
+  { threshold: 0.45 }
+)
+for (const el of document.querySelectorAll('[data-reveal]')) reveal.observe(el)
+
+/* The live scene and the badges ----------------------------------------- */
+
+const stage = document.querySelector('.stage')
+const short = !matchMedia('(min-height: 540px)').matches
+
+if (stage) {
+  // Without the scene the photo stays, and the page is as short as it looks.
+  const giveUp = () => stage.classList.add('is-still')
+  if (still || short) giveUp()
+  else
+    import('./scene/hero.js')
+      .then(({ startHero }) => startHero(stage))
+      .catch(error => {
+        giveUp()
+        console.info('The live scene is off:', error.message)
+      })
+}
+
+const run = document.querySelector('[data-run]')
+if (run && !still)
+  import('./scene/viewer.js')
+    .then(({ startViewer }) => startViewer(run))
+    .catch(error => console.info('The live scene is off:', error.message))
+
+const medals = document.querySelectorAll('.medal')
+if (medals.length && !still) import('./medals.js').then(({ startMedals }) => startMedals([...medals])).catch(() => {})

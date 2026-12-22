@@ -1,6 +1,6 @@
 """Cut the project captures into the sizes the site uses.
 
-    python3 scripts/make-shots.py CAPTURES
+    python3 scripts/make-shots.py CAPTURES [name ...]
 
 CAPTURES is a folder of full-size PNG captures of the real apps, named as in
 SHOTS below. AGENTS.md says how each one is made. Needs Pillow and NumPy.
@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 OUT = Path(__file__).resolve().parent.parent / "public" / "work"
 WIDTHS = (1600, 800)
@@ -35,11 +35,13 @@ SHOTS = {
     "bagley-card": ("bagley.png", (600, 610, 2200, 1570)),
 }
 
-# The same for a photo taken at an angle: the four corners of what to keep, from
+# Our whiteboard, photographed at an angle: the four corners of what to keep, from
 # the top left, clockwise. They leave out the names and addresses on the board.
 BOARDS = {
-    "rover-plan": ("whiteboard.jpg", ((250, 362), (1825, 322), (1840, 1282), (140, 1178)), (1600, 880)),
+    "rover-plan": ("whiteboard.jpg", ((250, 378), (1805, 340), (1812, 1276), (142, 1178)), (1600, 880)),
+    "rover-sketch": ("sketch.jpg", ((258, 818), (905, 818), (905, 1034), (258, 1034)), (1600, 534)),
 }
+FLOOR = np.array([17, 19, 19])  # the page behind the picture
 
 
 def straighten(photo, corners, size):
@@ -52,15 +54,32 @@ def straighten(photo, corners, size):
     return photo.transform(size, Image.Transform.PERSPECTIVE, tuple(flat), Image.Resampling.BICUBIC)
 
 
-def main(captures):
+def invert(photo):
+    """Turn marker on a white board into chalk on a dark one."""
+    x = np.asarray(photo).astype(float)
+    # What the board looks like without ink: the brightest color around each spot.
+    small = photo.resize((photo.width // 4, photo.height // 4), Image.LANCZOS)
+    board = small.filter(ImageFilter.MaxFilter(25)).filter(ImageFilter.GaussianBlur(14)).resize(photo.size, Image.BICUBIC)
+    ink = np.clip(1 - x / np.maximum(np.asarray(board), 1), 0, 1)
+    amount = np.clip((ink.max(axis=2, keepdims=True) - 0.13) / 0.3, 0, 1)
+    amount = amount * amount * (3 - 2 * amount)
+    hue = 1 - ink / np.maximum(ink.max(axis=2, keepdims=True), 1e-3)
+    chalk = 255 * (0.62 + 0.38 * hue / np.maximum(hue.max(axis=2, keepdims=True), 1e-3))
+    return Image.fromarray(np.uint8(FLOOR * (1 - amount) + chalk * amount))
+
+
+def main(captures, only):
     for name, (source, corners, size) in BOARDS.items():
-        photo = straighten(Image.open(captures / source).convert("RGB"), corners, size)
-        photo = Image.fromarray(np.uint8(np.clip(np.asarray(photo) / 255 - 0.06, 0, 1) ** 1.12 * 245))
+        if only and name not in only:
+            continue
+        photo = invert(straighten(Image.open(captures / source).convert("RGB"), corners, size))
         for width in WIDTHS:
             small = photo.resize((width, round(size[1] * width / size[0])), Image.LANCZOS)
             small.save(OUT / f"{name}-{width}.webp", quality=80, method=6)
         print(f"{name:22} {size[0]}x{size[1]}")
     for name, (source, box) in SHOTS.items():
+        if only and name not in only:
+            continue
         shot = Image.open(captures / source).convert("RGB").crop(box)
         for width in WIDTHS:
             height = round(shot.height * width / shot.width)
@@ -69,4 +88,4 @@ def main(captures):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), sys.argv[2:])

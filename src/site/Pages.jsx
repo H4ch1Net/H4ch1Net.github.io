@@ -1,10 +1,12 @@
 import { PROJECTS } from '../content/projects.js'
-import { CERTS, COMPETITIONS, NCL_SEASONS, RESULTS, TIERS } from '../content/site.js'
-import { Clip, Code, Photo, Shot, external } from './Layout.jsx'
-import { RouteMap } from './RouteMap.jsx'
+import { CERTS, COMPETITIONS, RESULTS } from '../content/site.js'
+import { Honors, Seasons } from './Home.jsx'
+import { Assisted, Clip, Code, Shot, external } from './Layout.jsx'
+import { RouteViewer } from './RouteViewer.jsx'
 
 export function ProjectPage({ project: p }) {
   const next = PROJECTS[(PROJECTS.indexOf(p) + 1) % PROJECTS.length]
+  const opener = p.loop ?? p.clips?.find(c => c.src === p.opener)
   return (
     <article className="project">
       <header className="wrap project__head">
@@ -12,6 +14,9 @@ export function ProjectPage({ project: p }) {
           <a href="/#work">All projects</a>
         </p>
         <h1>{p.name}</h1>
+        <p className="project__kind">
+          {p.kind} {p.group !== 'lead' && <Assisted />}
+        </p>
         <p className="project__summary">{p.summary}</p>
         <p className="actions">
           {p.links.map((l, i) => (
@@ -22,16 +27,18 @@ export function ProjectPage({ project: p }) {
         </p>
       </header>
 
-      <figure className="wrap project__hero">
-        {p.map ? <RouteMap {...p.map} /> : <Shot shot={p.shot} sizes="(min-width: 1340px) 1240px, 94vw" eager />}
-        <figcaption>{(p.map ?? p.shot).caption}</figcaption>
-      </figure>
-
-      <div className="wrap project__body">
-        <aside aria-label="Project facts">
-          <dl>
-            <dt>What</dt>
-            <dd>{p.kind}</dd>
+      <div className={`wrap project__open${p.loop ? ` screen--${p.loop.glow}` : ''}`}>
+        {opener ? (
+          <Clip {...opener} morph={p.id} />
+        ) : (
+          <figure>
+            <Shot shot={p.shot} sizes="(min-width: 1340px) 820px, 94vw" eager />
+            <figcaption>{p.shot.caption}</figcaption>
+          </figure>
+        )}
+        <div>
+          <p className="project__lead">{p.intro}</p>
+          <dl className="project__facts">
             <dt>When</dt>
             <dd>{p.year}</dd>
             <dt>Built with</dt>
@@ -39,59 +46,13 @@ export function ProjectPage({ project: p }) {
             <dt>Credit</dt>
             <dd>{p.credit}</dd>
           </dl>
-        </aside>
-        <div className="prose">
-          <p className="prose__lead">{p.intro}</p>
-          {p.sections.map((s, i) => (
-            <section key={s.title}>
-              <h2>{s.title}</h2>
-              {s.body.map(t => (
-                <p key={t}>{t}</p>
-              ))}
-              {s.terminal && (
-                <pre className="terminal" tabIndex={0} aria-label={`${p.name} terminal output`}>
-                  {s.terminal}
-                </pre>
-              )}
-              {s.code && <Code text={s.code} label={`${p.name} source code: ${s.title}`} />}
-              {s.shot && (
-                <figure>
-                  <Shot shot={s.shot} sizes="(min-width: 900px) 700px, 92vw" />
-                  <figcaption>{s.shot.caption}</figcaption>
-                </figure>
-              )}
-              {s.clips && (
-                <div className={s.clips.length > 1 ? 'pair' : undefined}>
-                  {s.clips.map(c => (
-                    <Clip key={c.src} {...c} />
-                  ))}
-                </div>
-              )}
-              {s.photo && (
-                <figure>
-                  <Photo {...s.photo} sizes="(min-width: 900px) 700px, 92vw" />
-                  <figcaption>{s.photo.caption}</figcaption>
-                </figure>
-              )}
-              {s.facts && (
-                <dl className="facts">
-                  {s.facts.map(([k, v]) => (
-                    <div key={k}>
-                      <dt>{k}</dt>
-                      <dd>{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-              {i === 0 && p.extraShot && (
-                <figure>
-                  <Shot shot={p.extraShot} sizes="(min-width: 900px) 700px, 92vw" />
-                  <figcaption>{p.extraShot.caption}</figcaption>
-                </figure>
-              )}
-            </section>
-          ))}
         </div>
+      </div>
+
+      <div className="wrap project__body">
+        {p.sections.map((s, i) => (
+          <Part key={s.title} {...s} name={p.name} shots={s.shots ?? (i === 0 ? extras(p, opener) : undefined)} />
+        ))}
       </div>
 
       <nav className="next" aria-label="Next project">
@@ -105,6 +66,63 @@ export function ProjectPage({ project: p }) {
   )
 }
 
+/** The captures that do not open the page go under its first section. */
+function extras(p, opener) {
+  const shots = [opener && p.shot, p.extraShot].filter(Boolean)
+  return shots.length ? shots : undefined
+}
+
+function Part({ title, body, terminal, code, facts, clips = [], shots = [], note, viewer, name }) {
+  const source = code && <Code text={code} label={`${name} source code: ${title}`} />
+  const beside = source && clips.length === 1
+  const media = [
+    ...shots.map(shot => (
+      <figure key={shot.src}>
+        <Shot
+          shot={shot}
+          sizes={shots.length > 1 ? '(min-width: 800px) 56vw, 92vw' : '(min-width: 1340px) 1240px, 94vw'}
+        />
+        <figcaption>{shot.caption}</figcaption>
+      </figure>
+    )),
+    ...clips.map(c => <Clip key={c.src} {...c} />),
+  ]
+  return (
+    <section className="part">
+      <h2>{title}</h2>
+      <div className="prose">
+        {body.map(t => (
+          <p key={t}>{t}</p>
+        ))}
+        {terminal && (
+          <pre className="terminal" tabIndex={0} aria-label={`${name} terminal output`}>
+            {terminal}
+          </pre>
+        )}
+        {!beside && source}
+        {facts && (
+          <dl className="facts">
+            {facts.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+      {viewer && <RouteViewer />}
+      {media.length > 0 && (
+        <div className={`part__media part__media--${beside ? 'code' : media.length}`}>
+          {media}
+          {beside && source}
+        </div>
+      )}
+      {note && <p className="part__note">{note}</p>}
+    </section>
+  )
+}
+
 export function ResultsPage() {
   return (
     <div className="wrap project__head">
@@ -113,29 +131,8 @@ export function ResultsPage() {
       </p>
       <h1>{RESULTS.page.title}</h1>
       <p className="project__summary">{RESULTS.page.lede}</p>
-
-      <section className="ncl">
-        <h2 id="ncl-title">National Cyber League, season by season</h2>
-        <table aria-labelledby="ncl-title">
-          <thead>
-            <tr>
-              <th scope="col">Season</th>
-              <th scope="col">Team</th>
-              <th scope="col">Individual</th>
-            </tr>
-          </thead>
-          <tbody>
-            {NCL_SEASONS.map(s => (
-              <tr key={s.season}>
-                <th scope="row">{s.season}</th>
-                <Tier result={s.team} />
-                <Tier result={s.individual} />
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-
+      <Honors heading="h2" />
+      <Seasons heading="h2" season="h3" />
       <div className="lists">
         <section>
           <h2>Certifications</h2>
@@ -155,23 +152,6 @@ export function ResultsPage() {
         </section>
       </div>
     </div>
-  )
-}
-
-function Tier({ result }) {
-  const level = TIERS.indexOf(result.tier) + 1
-  return (
-    <td>
-      <a className="tier" href={result.verify} {...external}>
-        <span className="tier__bar" aria-hidden="true">
-          {TIERS.map((t, i) => (
-            <span key={t} className={i < level ? 'on' : undefined} />
-          ))}
-        </span>
-        <span className="tier__name">{result.label}</span>
-        {result.pct && <span className="tier__pct">{result.pct}</span>}
-      </a>
-    </td>
   )
 }
 

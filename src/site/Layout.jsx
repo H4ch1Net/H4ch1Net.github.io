@@ -1,4 +1,4 @@
-import { PROFILE, SITE } from '../content/site.js'
+import { PROFILE, SITE, WORK } from '../content/site.js'
 
 export const external = { target: '_blank', rel: 'noopener noreferrer' }
 
@@ -29,7 +29,16 @@ export function Document({ page, assets, build, children }) {
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="icon" href="/favicon.ico" sizes="32x32" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="preload" href="/fonts/geist-latin-var.woff2" as="font" type="font/woff2" crossOrigin="" />
+        {['archivo', 'geist'].map(font => (
+          <link
+            rel="preload"
+            href={`/fonts/${font}-latin-var.woff2`}
+            as="font"
+            type="font/woff2"
+            crossOrigin=""
+            key={font}
+          />
+        ))}
         {assets.css.map(href => (
           <link rel="stylesheet" href={href} key={href} />
         ))}
@@ -68,7 +77,7 @@ function Header({ current, hasLogs }) {
           <a className="top__extra" href={`${home}#results`}>
             Results
           </a>
-          <a href={`${home}#background`}>Background</a>
+          <a href={`${home}#background`}>Experience</a>
           {hasLogs && (
             <a className="top__extra" href="/logs/">
               Logs
@@ -97,6 +106,8 @@ function Footer({ build }) {
   )
 }
 
+export const Assisted = () => <span className="assisted">{WORK.assisted}</span>
+
 // A capture from public/work/, made by scripts/make-shots.py.
 export function Shot({ shot, sizes, eager, height = 1000 }) {
   return (
@@ -116,11 +127,12 @@ export function Shot({ shot, sizes, eager, height = 1000 }) {
 
 // A short clip without sound, made by scripts/make-clips.py. client/main.js plays
 // it while it is on screen. Without JavaScript, or if the visitor asked for less
-// motion, it waits for a click. The still is a separate picture so it can load late.
-export function Clip({ src, alt, caption }) {
+// motion, it waits for a click. The still is a separate picture so it can load late. morph:
+// a project's id, on the clip that grows into the one on that project's page.
+export function Clip({ src, alt, caption, morph }) {
   return (
     <figure className="clip">
-      <div className="clip__frame">
+      <div className="clip__frame" data-morph={morph}>
         <img src={`/work/${src}.webp`} width="960" height="720" alt="" loading="lazy" decoding="async" />
         <video
           src={`/work/${src}.mp4`}

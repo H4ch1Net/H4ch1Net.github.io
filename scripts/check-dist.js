@@ -26,12 +26,12 @@ for (const [path, html] of pages) {
   if (!description || unescape(description).length > 200) bad('description is missing or longer than 200 characters')
   if (/[\u2013\u2014]/.test(body)) bad('has an em or en dash in its text')
   if (/\sstyle="/.test(html)) bad('has an inline style')
-  // Only the renders and the stills behind clips are decoration (a clip has its
-  // own description). Every other image needs one.
+  // Only the renders, the badges next to their result and the stills behind clips
+  // (a clip has its own description) are decoration. Every other image needs one.
   for (const [img] of html.matchAll(/<img\b[^>]*>/g))
     if (
       !/\salt="[^"]+"/.test(img) &&
-      !/\salt=""/.test(/src="\/(render\/|work\/[^"]+[a-z]\.webp")/.test(img) ? img : '')
+      !/\salt=""/.test(/src="\/(render\/|medals\/|work\/[^"]+[a-z]\.webp")/.test(img) ? img : '')
     )
       bad('has an image without alt text')
 

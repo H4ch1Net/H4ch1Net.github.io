@@ -1,11 +1,17 @@
-"""Record the route that the rover's own program drives.
+"""Work out the route in the rover's own program.
 
     git clone https://github.com/H4ch1Net/NCAS26-RedGiant-Jarvis
     python art/trace.py NCAS26-RedGiant-Jarvis
 
-Runs jarvis.py, unchanged, in that repo's simulator and follows a light fixed
-60 mm in front of the wheels. Writes that to art/route.json for the renders, and
-the path of the wheels to src/content/route.json for the map on the rover page.
+Runs jarvis.py, unchanged, in that repo's simulator and takes the list of moves
+it saves for the way home. Then it replays that list, out and back, with every
+turn ending where the program asks. The simulator's own path is not used: its
+rover has no momentum, so each turn stops short and the error adds up, which the
+real rover's correction pass takes care of.
+
+Writes the moves to src/content/route.json for the live scene and the map, and
+the path of a light fixed 60 mm in front of the wheels to art/route.json for the
+renders.
 """
 
 import json
@@ -15,17 +21,40 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LIGHT_AHEAD = 60  # mm
+TICK = 0.02  # seconds, the same as the program's loop
+TURN_RATE = 150  # degrees a second
 
 
-def simplify(points, tolerance):
-    """Douglas-Peucker: drop points that sit within `tolerance` of a line."""
-    (x0, y0), (x1, y1) = points[0], points[-1]
-    length = math.hypot(x1 - x0, y1 - y0) or 1
-    gaps = [abs((x1 - x0) * (y0 - y) - (x0 - x) * (y1 - y0)) / length for x, y in points]
-    worst = max(range(len(points)), key=gaps.__getitem__)
-    if gaps[worst] <= tolerance:
-        return [points[0], points[-1]]
-    return simplify(points[: worst + 1], tolerance)[:-1] + simplify(points[worst:], tolerance)
+def undo(move):
+    """invert_move() from jarvis.py."""
+    kind, value = move
+    return ("drive", -value) if kind == "drive" else ("turnR" if kind == "turnL" else "turnL", 0)
+
+
+def replay(moves, start=(0, 0, 0, 0)):
+    """Time, x, y and heading (counterclockwise) for each tick of a run."""
+    t, x, y, heading = start
+    steps = [start]
+    for kind, value in moves:
+        if kind == "drive":
+            way, left = math.copysign(1, value), abs(value)
+            while left > 0:
+                # The program slows down over the last 600 mm.
+                step = min(left, max(120, 300 * min(1, left / 600)) * TICK)
+                left -= step
+                x += way * step * math.cos(math.radians(heading))
+                y += way * step * math.sin(math.radians(heading))
+                t += TICK
+                steps.append((t, x, y, heading))
+        else:
+            goal = heading + (90 if kind == "turnL" else -90)
+            while heading != goal:
+                heading += max(-TURN_RATE * TICK, min(TURN_RATE * TICK, goal - heading))
+                t += TICK
+                steps.append((t, x, y, heading))
+        t += 0.35  # it waits while the motors brake
+        steps.append((t, x, y, heading))
+    return steps
 
 
 def main(repo):
@@ -33,32 +62,24 @@ def main(repo):
     from run import run_program
 
     world = run_program(str(repo / "jarvis" / "jarvis.py"))
-    light = []
-    for ms, x, y, heading in world.trace:
-        turn = math.radians(-heading)
-        light.append((ms / 1000, x + LIGHT_AHEAD * math.cos(turn), y + LIGHT_AHEAD * math.sin(turn)))
+    moves = [tuple(move) for move in world.globals["path"]]
+    out = replay(moves)
+    back = replay([undo(move) for move in reversed(moves)], out[-1])
 
-    # The rover turns for home at the end of its last lane, the northernmost
-    # point on the west side.
-    west = [i for i, step in enumerate(world.trace) if step[1] < 60]
-    turnaround = max(west, key=lambda i: world.trace[i][2])
-
-    points, home = [light[0]], 0
-    for i, (t, x, y) in enumerate(light):
-        if i == turnaround:
+    points, home = [], 0
+    for i, (t, x, y, heading) in enumerate(out + back):
+        turn = math.radians(heading)
+        spot = (t, x + LIGHT_AHEAD * math.cos(turn), y + LIGHT_AHEAD * math.sin(turn))
+        if i == len(out):
             home = len(points)
-        if math.hypot(x - points[-1][1], y - points[-1][2]) >= 8:
-            points.append((t, x, y))
+        if not points or math.hypot(spot[1] - points[-1][1], spot[2] - points[-1][2]) >= 8:
+            points.append(spot)
 
     rows = [[round(t, 2), round(x), round(y)] for t, x, y in points]
     (HERE / "route.json").write_text(json.dumps({"home": home, "points": rows}, separators=(",", ":")) + "\n")
-
-    wheels = [(round(x), round(y)) for _, x, y, _ in world.trace[::20]]
-    half = turnaround // 20
-    short = {"out": simplify(wheels[: half + 1], 4), "back": simplify(wheels[half:], 4)}
-    out = HERE.parent / "src" / "content" / "route.json"
-    out.write_text(json.dumps(short, separators=(",", ":")) + "\n")
-    print(f"{len(rows)} points, {len(short['out'])} out and {len(short['back'])} back on the map")
+    listed = [[kind, value] if kind == "drive" else [kind] for kind, value in moves]
+    (HERE.parent / "src" / "content" / "route.json").write_text(json.dumps(listed, separators=(",", ":")) + "\n")
+    print(f"{len(moves)} moves, {len(rows)} points, ends at {back[-1][1]:.0f}, {back[-1][2]:.0f}")
 
 
 if __name__ == "__main__":

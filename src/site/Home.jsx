@@ -1,6 +1,21 @@
 import { MORE_PROJECTS, PROJECTS } from '../content/projects.js'
-import { AI_WORK, BACKGROUND, CONTACT, HERO, HONORS, PROFILE, RESULTS, SETUP_TOOL, WORK } from '../content/site.js'
-import { Clip, Photo, Shot, external } from './Layout.jsx'
+import route from '../content/route.json'
+import {
+  BACKGROUND,
+  CERTS,
+  CONTACT,
+  HERO,
+  HONORS,
+  NCL_SEASONS,
+  PROFILE,
+  RESULTS,
+  SETUP_TOOL,
+  STORY,
+  WORK,
+  tierMedal,
+} from '../content/site.js'
+import { Assisted, Clip, Photo, Shot, external } from './Layout.jsx'
+import { Medal } from './Medal.jsx'
 
 const inGroup = name => PROJECTS.filter(p => p.group === name)
 const liveLink = p => p.links.find(l => /live/i.test(l.label))
@@ -12,7 +27,8 @@ export function Home({ logs }) {
       <Hero />
       <Work />
       <Results />
-      <Background />
+      <Experience />
+      <More />
       {logs.length > 0 && <LogsTeaser logs={logs} />}
       <Contact />
     </>
@@ -21,26 +37,62 @@ export function Home({ logs }) {
 
 /* Hero --------------------------------------------------------------- */
 
+// Without JavaScript, or if the visitor asked for less motion, this is a photo
+// with words on it. Otherwise client/scene/hero.js brings it to life.
 function Hero() {
   return (
-    <section className="hero" aria-labelledby="title">
-      <Photo name="hero" widths={[1200, 1800, 2400]} phone={[780, 1170]} width="2400" height="1350" eager />
-      <div className="wrap hero__in">
-        <div>
-          <h1 id="title">{HERO.title}</h1>
-          <p className="hero__lede">{HERO.lede}</p>
-          <p className="actions">
-            <a className="button" href={`mailto:${PROFILE.email}`}>
-              Email me
-            </a>
-            <a className="button button--plain" href="#work">
-              See the projects
-            </a>
-          </p>
+    <section className="stage" aria-labelledby="title" data-step="0">
+      <div className="stage__pin">
+        <Photo name="hero" widths={[1200, 1800, 2400]} phone={[780, 1170]} width="2400" height="1350" eager />
+        <canvas aria-hidden="true" />
+        <div className="stage__shade" />
+        <div className="wrap stage__first">
+          <div className="stage__words">
+            <h1 id="title">{HERO.title}</h1>
+            <p className="stage__lede">{HERO.lede}</p>
+            <p className="stage__stack">{HERO.stack.join(', ')}</p>
+            <p className="actions">
+              <a className="button" href={`mailto:${PROFILE.email}`}>
+                Email me
+              </a>
+              <a className="button button--plain" href="#work">
+                See the projects
+              </a>
+            </p>
+          </div>
+          <ul className="proof" aria-label="Top results">
+            {HONORS.map(h => (
+              <li key={h.title}>
+                <a href="#results">
+                  <Medal {...h.medal} size={96} />
+                  <span>
+                    <strong>{h.short[0]}</strong> {h.short[1]}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
-        <p className="hero__note">
-          {HERO.note} <a href="/work/rover/">How it works</a>
-        </p>
+        <div className="wrap stage__story" aria-hidden="true">
+          <div className="stage__steps">
+            {STORY.steps.map(([title, text]) => (
+              <div key={title}>
+                <p>{title}</p>
+                <p>{text}</p>
+              </div>
+            ))}
+          </div>
+          <div className="moves">
+            <p>{STORY.list}</p>
+            <ol>
+              {route.map(([kind, value], i) => (
+                <li key={i}>
+                  {kind} {value}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
       </div>
     </section>
   )
@@ -52,78 +104,94 @@ function Work() {
   return (
     <section id="work" className="section" aria-labelledby="work-title">
       <div className="wrap">
-        <header className="section__head">
-          <h2 id="work-title">{WORK.title}</h2>
-          <p>{WORK.lede}</p>
-        </header>
-
+        <h2 id="work-title">{WORK.title}</h2>
         {inGroup('lead').map(p => (
-          <article className="feature" key={p.id}>
-            <div className="feature__text">
-              <h3>
-                <a href={`/work/${p.id}/`}>{p.name}</a>
-              </h3>
-              <p className="muted">
-                {p.kind}, {p.year}
-              </p>
-              {p.home.map(t => (
-                <p key={t}>{t}</p>
-              ))}
-              <p className="links">
-                <a href={`/work/${p.id}/`}>How it works</a>
-                <a href={sourceLink(p).href} {...external} aria-label={`${p.name} source on GitHub`}>
-                  Source
-                </a>
-              </p>
-            </div>
-            {p.clip ? (
-              <Clip {...p.clip} />
-            ) : (
-              <Shot shot={p.thumb} sizes="(min-width: 1340px) 670px, (min-width: 800px) 52vw, 94vw" />
-            )}
-          </article>
+          <Rover key={p.id} project={p} />
         ))}
-
+        {inGroup('ai').map(p => (
+          <Screen key={p.id} project={p} />
+        ))}
         <SetupTool />
-
-        <header className="section__head section__head--sub">
-          <h3>{AI_WORK.title}</h3>
-          <p>{AI_WORK.lede}</p>
-        </header>
-        <div className="cards">
-          {inGroup('ai').map(p => (
-            <Card key={p.id} project={p} />
-          ))}
-        </div>
-
-        <ul className="more" aria-label="More projects">
-          {inGroup('more').map(p => (
-            <li key={p.id}>
-              <a href={`/work/${p.id}/`}>{p.name}</a>
-              <span>{p.kind}</span>
-              <span className="muted">Built with AI</span>
-            </li>
-          ))}
-          {MORE_PROJECTS.map(p => (
-            <li key={p.name}>
-              <a href={p.href} {...external}>
-                {p.name}
-              </a>
-              <span>{p.kind}</span>
-              <span className="muted">{p.note}</span>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   )
 }
 
+function ProjectLinks({ project: p }) {
+  const live = liveLink(p)
+  return (
+    <p className="links">
+      <a href={`/work/${p.id}/`} aria-label={`How it works: ${p.name}`}>
+        How it works
+      </a>
+      {live && (
+        <a href={live.href} {...external} aria-label={`Open ${p.name}, live app`}>
+          Live app
+        </a>
+      )}
+      <a href={sourceLink(p).href} {...external} aria-label={`${p.name} source on GitHub`}>
+        Source
+      </a>
+    </p>
+  )
+}
+
+// Two clips of the real rover, each next to what it shows.
+function Rover({ project: p }) {
+  const [[edge, edgeText], [turn, turnText]] = p.home
+  return (
+    <article className="real">
+      <Clip {...p.clips[0]} morph={p.id} />
+      <div className="real__text">
+        <h3>
+          <a href={`/work/${p.id}/`}>{p.name}</a>
+        </h3>
+        <p className="muted">
+          {p.kind}, {p.year}
+        </p>
+        <h4>{edge}</h4>
+        <p>{edgeText}</p>
+      </div>
+      <Clip {...p.clips[1]} />
+      <div className="real__text">
+        <h4>{turn}</h4>
+        <p>{turnText}</p>
+        <ProjectLinks project={p} />
+      </div>
+    </article>
+  )
+}
+
+// One project per screen, with a recording of it in use.
+function Screen({ project: p }) {
+  const [text, number, unit] = p.part
+  return (
+    <article className={`screen screen--${p.loop.glow}`} id={p.id}>
+      <Clip {...p.loop} morph={p.id} />
+      <div className="screen__text">
+        <h3>
+          <a href={`/work/${p.id}/`}>{p.name}</a>
+        </h3>
+        <p className="screen__kind">
+          {p.kind} <Assisted />
+        </p>
+        <p>{text}</p>
+        <p className="screen__number">
+          <strong>{number}</strong> {unit}
+        </p>
+        <p className="muted">{p.stack.join(', ')}</p>
+        <ProjectLinks project={p} />
+      </div>
+    </article>
+  )
+}
+
+// The chart runs through one working day when it comes into view.
 function SetupTool() {
   const { name, kind, text, note, chart } = SETUP_TOOL
   return (
-    <article className="feature">
-      <div className="feature__text">
+    <article className="day">
+      <div className="day__text">
         <h3>{name}</h3>
         <p className="muted">{kind}</p>
         {text.map(t => (
@@ -131,42 +199,29 @@ function SetupTool() {
         ))}
         <p className="muted">{note}</p>
       </div>
-      <figure className="runs">
+      <figure className="day__chart" data-reveal>
         <figcaption>{chart.title}</figcaption>
-        {[chart.before, chart.after].map(run => (
-          <div className="runs__row" key={run.label}>
-            <p>{run.label}</p>
-            <div aria-hidden="true">
+        {['before', 'after'].map(key => (
+          <div className={`day__row day__row--${key}`} key={key}>
+            <p>
+              <span>{chart[key].label}</span> <strong>{chart[key].result}</strong>
+            </p>
+            <div className="day__desks" aria-hidden="true">
               {Array.from({ length: chart.of }, (_, i) => (
-                <span key={i} className={i < run.count ? 'on' : undefined} />
+                <span key={i} className={i < chart[key].count ? 'on' : undefined} />
               ))}
             </div>
           </div>
         ))}
+        <div className="day__clock" aria-hidden="true">
+          <span />
+          <ol>
+            {[0, 2, 4, 6, 8].map(h => (
+              <li key={h}>{h} h</li>
+            ))}
+          </ol>
+        </div>
       </figure>
-    </article>
-  )
-}
-
-function Card({ project: p }) {
-  const live = liveLink(p)
-  return (
-    <article className="card">
-      <Shot shot={p.thumb} height={960} sizes="(min-width: 1340px) 390px, (min-width: 800px) 30vw, 94vw" />
-      <h3>
-        <a href={`/work/${p.id}/`}>{p.name}</a>
-      </h3>
-      <p>{p.summary}</p>
-      <p className="links">
-        {live && (
-          <a href={live.href} {...external} aria-label={`Open ${p.name}, live app`}>
-            Live app
-          </a>
-        )}
-        <a href={sourceLink(p).href} {...external} aria-label={`${p.name} source on GitHub`}>
-          Source
-        </a>
-      </p>
     </article>
   )
 }
@@ -174,45 +229,82 @@ function Card({ project: p }) {
 /* Results ------------------------------------------------------------ */
 
 function Results() {
+  const cert = CERTS[0]
   return (
-    <section id="results" className="section" aria-labelledby="results-title">
+    <section id="results" className="section results" aria-labelledby="results-title">
       <div className="wrap">
-        <header className="section__head">
-          <h2 id="results-title">{RESULTS.title}</h2>
-          <p>
-            <a href="/results/">{RESULTS.more}</a>
-          </p>
-        </header>
-        <ul className="honors">
-          {HONORS.map(h => (
-            <li key={h.title}>
-              <p className="honors__mark">{h.mark}</p>
-              <h3>{h.title}</h3>
-              <p>
-                {h.detail}{' '}
-                {h.verify && (
-                  <a href={h.verify} {...external} aria-label={`Verify ${h.title}`}>
-                    Verify
-                  </a>
-                )}
-              </p>
-            </li>
-          ))}
-        </ul>
+        <h2 id="results-title">{RESULTS.title}</h2>
+        <Honors />
+        <Seasons />
+        <p className="results__more">
+          <span>
+            {cert.name}, {cert.detail.toLowerCase()}.
+          </span>
+          <a href="/results/">{RESULTS.more}</a>
+        </p>
       </div>
     </section>
   )
 }
 
-/* Background --------------------------------------------------------- */
+export function Honors({ heading: H = 'h3' }) {
+  return (
+    <ul className="honors">
+      {HONORS.map((h, i) => (
+        <li key={h.id}>
+          <Medal {...h.medal} size={480} wait={i * 160} />
+          <H className="honors__name">{h.title}</H>
+          <p>
+            {h.detail}{' '}
+            {h.verify && (
+              <a href={h.verify} {...external} aria-label={`Verify ${h.title}`}>
+                Verify
+              </a>
+            )}
+          </p>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
-function Background() {
+/** Every National Cyber League season, as badges. Each one opens its record. */
+export function Seasons({ heading: H = 'h3', season: S = 'h4' }) {
+  return (
+    <section className="league" aria-labelledby="league-title">
+      <H id="league-title" className="league__name">
+        {RESULTS.league}
+      </H>
+      <ol>
+        {NCL_SEASONS.map((s, i) => (
+          <li key={s.season}>
+            <S className="league__season">{s.season}</S>
+            {[
+              ['Team', s.team],
+              ['Individual', s.individual],
+            ].map(([who, { label, pct, verify, tier }]) => (
+              <a href={verify} {...external} key={who}>
+                <Medal {...tierMedal({ tier, label })} size={160} wait={i * 90} />
+                <span>
+                  <strong>{label}</strong> {who}
+                  {pct && `, ${pct}`}
+                </span>
+              </a>
+            ))}
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+/* Experience --------------------------------------------------------- */
+
+function Experience() {
   return (
     <section id="background" className="section" aria-labelledby="background-title">
       <div className="wrap">
-        <header className="section__head">
-          <h2 id="background-title">{BACKGROUND.title}</h2>
-        </header>
+        <h2 id="background-title">{BACKGROUND.title}</h2>
         <ul className="jobs">
           {BACKGROUND.rows.map(row => (
             <li key={row.title}>
@@ -233,14 +325,43 @@ function Background() {
   )
 }
 
+// Pointing at a row shows its picture beside the list.
+function More() {
+  return (
+    <section className="section" aria-labelledby="more-title">
+      <div className="wrap more">
+        <h2 id="more-title">{WORK.more}</h2>
+        <ul>
+          {inGroup('more').map(p => (
+            <li key={p.id}>
+              <a href={`/work/${p.id}/`}>{p.name}</a>
+              <span>
+                {p.kind} <Assisted />
+              </span>
+              <Shot shot={p.thumb} height={960} sizes="(min-width: 1000px) 460px, 1px" />
+            </li>
+          ))}
+          {MORE_PROJECTS.map(p => (
+            <li key={p.name}>
+              <a href={p.href} {...external}>
+                {p.name}
+              </a>
+              <span>
+                {p.kind} <Assisted />
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
 function LogsTeaser({ logs }) {
   return (
     <section className="section" aria-labelledby="logs-title">
       <div className="wrap">
-        <header className="section__head">
-          <h2 id="logs-title">Logs</h2>
-          <p>Short, dated notes.</p>
-        </header>
+        <h2 id="logs-title">Logs</h2>
         <ul className="rows">
           {logs.slice(0, 5).map(l => (
             <li key={l.slug}>
@@ -257,7 +378,7 @@ function LogsTeaser({ logs }) {
 function Contact() {
   return (
     <section id="contact" className="contact" aria-labelledby="contact-title">
-      <Photo name="turn" widths={[1200, 1800, 2400]} width="2400" height="1100" />
+      <Photo name="home" widths={[1200, 1800, 2400]} width="2400" height="1200" />
       <div className="wrap contact__text">
         <h2 id="contact-title">{CONTACT.title}</h2>
         <div>

@@ -8,6 +8,8 @@
 //   shot     full capture in public/work/, made from the real app
 //   thumb    a closer crop of it for the home page (see scripts/make-shots.py)
 //   clip     a short clip to show on the home page instead (see scripts/make-clips.py)
+//   loop     a recording of the app in use, for the home page (see scripts/make-loops.js)
+//   part     for the home page: one line on what is worth a look, and one number
 
 const ROVER_PHOTO = {
   src: 'rover',
@@ -24,45 +26,48 @@ export const PROJECTS = [
     year: 'Jan 2026',
     summary: 'A LEGO rover that sweeps a field, goes around an obstacle and drives itself home.',
     home: [
-      "My team's rover covers a marked field on its own, with nobody moving it between runs. I wrote the code.",
-      'It keeps a list of every move it makes. To get home, it plays the list backwards and flips each move.',
+      [
+        'It stays inside the line.',
+        "My team's rover covers a marked field on its own and stops when it sees the edge. I wrote the code.",
+      ],
+      [
+        'It turns too far, then fixes it.',
+        'Momentum carries each turn a few degrees past its mark. The program waits, reads the gyro and nudges the rover back.',
+      ],
     ],
     intro:
-      'The rover drives six lanes, goes around an obstacle zone, stays inside the blue tape and comes back. It has no camera and no GPS. All it knows is how far its wheels have turned, which way the gyro says it points, and the color of the floor.',
+      'It drives six lanes, goes around an obstacle zone, stays inside the blue tape and comes back. All it knows is how far its wheels have turned, which way the gyro says it points, and the color of the floor.',
     stack: ['Python', 'MicroPython', 'Pybricks', 'LEGO EV3'],
     links: [{ label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/NCAS26-RedGiant-Jarvis' }],
     credit:
       'I wrote the code for the competition; a teammate handled design and math. AI later tidied it for GitHub and wrote the docs and the simulator.',
     thumb: ROVER_PHOTO,
-    extraShot: ROVER_PHOTO,
-    clip: {
-      src: 'rover-edge',
-      alt: 'The rover drives up to a strip of pink paper on the floor. When its sensor reaches the paper it stops, backs up and turns around.',
-      caption: 'The real rover finding the edge of a test field.',
-    },
-    map: {
-      alt: 'A map of the field from above. The rover drives six lanes from bottom to top, with a detour in the last one, then follows the same path back. Every second lane tilts away from the plan.',
-      caption: 'One full run of the program in the simulator, seen from above.',
-    },
-    sections: [
+    clips: [
       {
-        title: 'The plan',
-        body: [
-          'We planned the code on a whiteboard first: which functions it needed, and what to do at each step. Drive forward if nothing is there, stop at an edge, collect a rock.',
-          'Not all of it made the final program. It stays inside the edge and finds its way home, but it never looks for rocks. It collects the ones it drives over.',
-        ],
-        shot: {
-          src: 'rover-plan',
-          height: 880,
-          alt: 'A whiteboard with a checklist titled Functions To Code. Power to wheels, mineral identification and basic movement commands are ticked. Next to it: if nothing, forward; elif bound, stop; elif rock, collect.',
-          caption: 'The list during the build, with the first three done.',
-        },
+        src: 'rover-edge',
+        alt: 'The rover drives up to a strip of pink paper on the floor. When its sensor reaches the paper it stops, backs up and turns around.',
+        caption: 'The real rover at the edge of a test field. Pauses are cut.',
       },
       {
-        title: 'Finding the edge',
+        src: 'rover-turn',
+        alt: 'The rover turns around on the spot, stops, and turns back a little. Two lines drawn on the floor show its heading before and after.',
+        caption: 'The end is slowed down. Amber is where the turn stopped, white is after the correction.',
+      },
+    ],
+    opener: 'rover-edge',
+    sections: [
+      {
+        title: 'One full run',
+        wide: true,
+        viewer: true,
         body: [
-          'The color sensor hangs in front of the right wheel and looks at the floor. One reading is not enough, because a scuff can look blue for a moment. The rover stops after two in a row, which takes about 40 milliseconds.',
-          'In these two tests, strips of paper stand in for the tape.',
+          'Out, around the obstacle zone, and home again. The real rover kept close to this route. Drag to look around.',
+        ],
+      },
+      {
+        title: 'Staying inside',
+        body: [
+          'A color sensor hangs in front of the right wheel and looks at the floor. One reading is not enough, because a scuff can look blue for a moment. The rover stops after two in a row, which takes about 40 milliseconds.',
         ],
         code: `def edge_color_seen(state):
     c = color.color()
@@ -80,21 +85,40 @@ export const PROJECTS = [
           {
             src: 'rover-edge',
             alt: 'The finished rover drives up to a strip of pink paper. When the blue light of its sensor reaches the paper it stops, backs up and turns around.',
-            caption: 'The finished one stops, backs up and turns. Pauses are cut.',
+            caption: 'The finished one stops, backs up and turns.',
           },
         ],
+        note: 'Strips of paper stand in for the tape in both tests.',
       },
       {
-        title: 'Collecting rocks',
+        title: 'Turning too far, then back',
         body: [
-          'The skirt under the body is tank tread. Rocks go in at the front and stay inside while the rover drives on. This was before it had the claw.',
+          'The motors brake when the gyro reaches the target, but the rover is still moving and swings a few degrees past it. So every turn has a second pass: wait until it is still, read the gyro again, and nudge it back at low speed until it is within 2 degrees.',
         ],
         clips: [
           {
-            src: 'rover-rocks',
-            alt: 'The rover drives across a carpet and over three rocks in a row. The rocks end up inside the black skirt under its body.',
+            src: 'rover-turn',
+            alt: 'The rover turns around on the spot, stops, and turns back a little. Two lines drawn on the floor show its heading before and after.',
+            caption:
+              'The end is slowed down. Amber is where the turn stopped, white is after the correction. Both are measured from the video.',
           },
         ],
+        code: `# Fine-tune correction pass
+while abs(gyro.angle() - target) > TURN_TOL:
+    angle = gyro.angle()
+    error = target - angle
+
+    speed = int(KP_TURN * abs(error))
+    speed = max(MIN_TURN_SPEED, min(TURN_SLOW, speed))
+
+    if error > 0:
+        left_motor.run(speed)
+        right_motor.run(-speed)
+    else:
+        left_motor.run(-speed)
+        right_motor.run(speed)
+
+    wait(20)`,
       },
       {
         title: 'Driving straight',
@@ -112,7 +136,7 @@ robot.drive(direction * speed, turn_rate)`,
       {
         title: 'Getting home',
         body: [
-          'Every move is added to a list as it happens. A drive is saved as the distance the wheels covered, not the distance that was asked for, so the list is still right if the tape cuts a lane short. The way back is that list in reverse, with left and right swapped.',
+          'Every move goes on a list as it happens. A drive is saved as the distance the wheels covered, not the distance that was asked for, so the list is still right if the tape cuts a lane short. The way back is that list in reverse, with left and right swapped.',
         ],
         code: `def invert_move(move):
     kind, val = move
@@ -123,31 +147,49 @@ robot.drive(direction * speed, turn_rate)`,
     if kind == "turnR":
         return ("turnL", 0)
     return move`,
-        photo: {
-          name: 'home',
-          widths: [800, 1600],
-          width: 1600,
-          height: 1000,
-          alt: 'A close view of the floor where the green line begins and ends. The two ends are almost side by side.',
-          caption: 'Start and finish in the simulator: less than 2 cm apart after 47.6 m of driving.',
-        },
       },
       {
-        title: 'Where it falls short',
+        title: 'From a whiteboard',
         body: [
-          'The way home works because it undoes the same errors in reverse. The way out has no such luck, and the map shows it.',
+          'We drew the rover and listed the functions it needed before building anything. Not all of it made the final program: it finds its way home, but it never looks for rocks. It collects the ones it drives over, in a skirt of tank tread under the body.',
         ],
+        shots: [
+          {
+            src: 'rover-sketch',
+            height: 534,
+            alt: 'A side view of the rover, drawn by hand: a box on wheels with a sonar on an arm in front, a light sensor facing the floor and a net at the back.',
+            caption: 'The first drawing. The whiteboard is shown with its colors inverted.',
+          },
+          {
+            src: 'rover-plan',
+            height: 880,
+            alt: 'A hand-written checklist titled Functions To Code. Power to wheels, mineral identification and basic movement commands are ticked. Next to it: if nothing, forward; elif bound, stop; elif rock, collect.',
+            caption: 'The list during the build, with the first three done.',
+          },
+          { ...ROVER_PHOTO },
+        ],
+        clips: [
+          {
+            src: 'rover-rocks',
+            alt: 'The rover drives across a carpet and over three rocks in a row. The rocks end up inside the black skirt under its body.',
+            caption: 'Three rocks, before it had the claw.',
+          },
+        ],
+      },
+      {
+        title: 'What I would change',
+        body: [],
         facts: [
           [
-            'Small errors add up',
-            'Each turn stops within 2 degrees, but starts from wherever the last one ended. In the simulator the last lane ends more than half a meter from its plan. Tracking one heading for the whole run would fix it.',
+            'Track one heading',
+            'Each turn is measured from wherever the last one ended, so small errors can add up over a run. One heading for the whole run would stop that.',
           ],
           [
-            'The tape is a last resort',
-            'Seeing blue makes the rover stop, back up and turn. The main loop is not told, so the rest of the sweep is off.',
+            'Plan again after an edge',
+            'Seeing blue makes the rover stop, back up and turn, but the main loop is not told. The rest of the sweep should be planned again from there.',
           ],
           [
-            'The obstacle is not sensed',
+            'Sense the obstacle',
             'The detour is at a fixed place in the code. The rover has a distance sensor on the front, but this program never reads it.',
           ],
         ],
@@ -155,8 +197,7 @@ robot.drive(direction * speed, turn_rate)`,
       {
         title: 'Testing without the rover',
         body: [
-          'The repo has a simulator that runs the same program file on a computer. It found a sign error in a second program, for triangular fields: on every other lane, the rover would have driven backwards out of the field.',
-          'The simulator has not been checked against the real rover, so it shows what the logic does, not exact positions.',
+          'The repo has a simulator that runs the same program file on a computer. It checks the logic, not exact positions. It found a sign error in a second program, for triangular fields: on every other lane, the rover would have driven backwards out of the field.',
         ],
       },
     ],
@@ -175,8 +216,17 @@ robot.drive(direction * speed, turn_rate)`,
       { label: 'Open the live app', href: 'https://shackleton-ridge.netlify.app' },
       { label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/lunar-landing-site-navigator' },
     ],
-    credit:
-      'Built in a weekend by team Shackleton Ridge. Written with AI, directed and tested by the team. Not an official NASA product.',
+    credit: 'Built in a weekend by team Shackleton Ridge, AI assisted. Not an official NASA product.',
+    loop: {
+      src: 'loop-lunar',
+      glow: 'amber',
+      alt: 'The navigator playing 29 days in a few seconds: the Sun circles just above a jagged lunar horizon while the Earth sinks below it and comes back.',
+    },
+    part: [
+      'A month of Sun and Earth over real terrain, computed in the browser.',
+      '0.0002°',
+      'largest difference from JPL Horizons, over 832 values',
+    ],
     thumb: {
       src: 'lunar-navigator-card',
       alt: 'The Sun and Earth plotted above a jagged lunar horizon, over a timeline of sunlight and Earth visibility.',
@@ -226,7 +276,17 @@ robot.drive(direction * speed, turn_rate)`,
       'Replay a capture or listen live. Six rules look for port scans, ARP spoofing, command-and-control beacons, traffic spikes, known-bad ports and your own YAML signatures. Every alert comes with a confidence score and the numbers that set it off.',
     stack: ['Python', 'FastAPI', 'SQLite', 'scapy', 'Docker', 'pytest'],
     links: [{ label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/sentryd' }],
-    credit: 'Personal project. AI wrote most of the code.',
+    credit: 'Personal project, AI assisted.',
+    loop: {
+      src: 'loop-sentryd',
+      glow: 'coral',
+      alt: 'A capture file is dropped into sentryd. Seconds later the case opens with a risk score of 77 out of 100, then the evidence and the stages of the attack.',
+    },
+    part: [
+      'Same capture in, same alerts out. AI can explain an alert but never decides one.',
+      '220',
+      'automated tests, none of which need a network',
+    ],
     thumb: {
       src: 'sentryd-card',
       alt: 'A sentryd case: a risk gauge at 77 out of 100, the factors behind the score, and a summary of the capture.',
@@ -292,7 +352,17 @@ $ sentryd alerts show 2
       { label: 'Open the live app', href: 'https://recurse-2ndl.netlify.app' },
       { label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/Recurse' },
     ],
-    credit: 'Personal project. AI wrote most of the code.',
+    credit: 'Personal project, AI assisted.',
+    loop: {
+      src: 'loop-recurse',
+      glow: 'green',
+      alt: 'A Cisco lab in Recurse: commands are typed into a simulated switch and the checks beside it turn green one after another until the lab is passed.',
+    },
+    part: [
+      'A switch you can configure without owning one. It checks your work as you type.',
+      '41',
+      'Cisco labs, next to 121 coding challenges',
+    ],
     thumb: {
       src: 'recurse-card',
       alt: 'A Recurse lab with a simulated Cisco console on the left and passed checks on the right.',
@@ -345,7 +415,7 @@ $ sentryd alerts show 2
       'Reads a real switch over SNMP, SSH or a serial cable and lights up its front panel: link, VLAN, speed, PoE, err-disabled. Made for standing in a wiring closet and asking which of these 48 jacks is the one.',
     stack: ['Python', 'SNMP', 'SSH', 'Serial', 'Cisco IOS'],
     links: [{ label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/switch-vis-v2' }],
-    credit: 'Personal project, built with AI assistance.',
+    credit: 'Personal project, AI assisted.',
     thumb: {
       src: 'switch-vis-card',
       alt: 'Two switches drawn as rows of numbered ports, colored green, red, amber or dark by status.',
@@ -388,8 +458,7 @@ $ sentryd alerts show 2
       'One engine, several front ends: a 3D globe on a desktop or phone, and a full map drawn in braille characters for a terminal over SSH. API keys stay in a proxy, so the browser never sees them.',
     stack: ['JavaScript', 'CesiumJS', 'Node.js', 'WebSocket', 'OAuth2'],
     links: [{ label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/argus' }],
-    credit:
-      'Personal research project, built mostly by AI on top of the open-source gods-eye-view by Bilawal Sidhu (MIT).',
+    credit: 'Personal research project, AI assisted, built on the open-source gods-eye-view by Bilawal Sidhu (MIT).',
     thumb: {
       src: 'argus-card',
       alt: 'The Argus globe showing the Americas with numbered aircraft around it.',
@@ -437,7 +506,7 @@ $ sentryd alerts show 2
       { label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/ks-led-controller' },
       { label: 'Android download', href: 'https://github.com/H4ch1Net/ks-led-controller/releases' },
     ],
-    credit: 'Personal project, built with AI assistance.',
+    credit: 'Personal project, AI assisted.',
     thumb: {
       src: 'ks-light-card',
       alt: 'Three lamp controls glowing orange, purple and blue, each with brightness and color settings.',
@@ -475,7 +544,7 @@ $ sentryd alerts show 2
       'Searches the web, works with your files, runs scheduled tasks and remembers what you tell it, using a model on your own machine. Anything that changes something waits for your approval, and every file edit can be undone.',
     stack: ['Python', 'FastAPI', 'WebSocket', 'SQLite', 'Ollama', 'MCP'],
     links: [{ label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/bagley-assistant' }],
-    credit: 'Personal project. AI wrote most of the code.',
+    credit: 'Personal project, AI assisted.',
     thumb: {
       src: 'bagley-card',
       alt: 'Bagley asking for permission before it writes a file, with Deny, Always allow and Allow buttons.',

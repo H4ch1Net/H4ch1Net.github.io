@@ -1,5 +1,6 @@
 Fonts in this folder are licensed under the SIL Open Font License 1.1.
 
+archivo-latin-var.woff2: Archivo (c) 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo). Latin subset, weights 500 to 700, width 112.
 geist-latin-var.woff2: Geist (c) 2023 Vercel, in collaboration with basement.studio. Latin subset of Geist-Variable.
 jetbrains-mono-latin-var.woff2: JetBrains Mono v2.304 (c) 2020 The JetBrains Mono Project Authors. Subset of JetBrainsMono[wght]: Latin, Greek lowercase, arrows, light box drawing, a few symbols.
 

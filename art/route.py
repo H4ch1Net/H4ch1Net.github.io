@@ -32,9 +32,9 @@ ROUTE = json.loads(Path(__file__).with_name("route.json").read_text())
 VIEWS = {
     "hero": dict(
         size=(2400, 1350),
-        camera=(-7.6, 24.2, 2.5),
-        target=(3.6, 21, 0.35),
-        focus=(-0.4, 20.6, 1),
+        camera=(-7.6, 18.5, 2.5),
+        target=(3.6, 15.3, 0.35),
+        focus=(-0.4, 14.9, 1),
         lens=36,
         stop=0.4,
         light=5,
@@ -42,19 +42,25 @@ VIEWS = {
     ),
     "hero-phone": dict(
         size=(1170, 1270),
-        camera=(-7.6, 24.4, 2.9),
-        target=(3.6, 19.35, -0.35),
-        focus=(-0.4, 20.6, 1),
+        camera=(-7.6, 18.7, 2.9),
+        target=(3.6, 13.65, -0.35),
+        focus=(-0.4, 14.9, 1),
         lens=47,
         stop=0.4,
         light=5,
         rover=True,
     ),
     "home": dict(
-        size=(1600, 1000), camera=(-6.2, -5, 3.6), target=(1.6, 1.6, 0.1), focus=(0.6, 0, 1), lens=40, stop=0.24, light=4, lamps=0.22
-    ),
-    "turn": dict(
-        size=(2400, 1100), camera=(-10, 18, 4.6), target=(3, 22.8, -1.8), focus=(-0.4, 20.6, 1), lens=33, stop=0.24, light=6, lamps=0.22
+        size=(2400, 1200),
+        camera=(8.4, -3.4, 2.2),
+        target=(-1.6, -1.35, 0.6),
+        focus=(0.6, 0, 1),
+        lens=34,
+        stop=0.3,
+        light=5,
+        rover=True,
+        home=True,
+        lamps=0.5,
     ),
 }
 
@@ -67,7 +73,7 @@ LIGHTS = {
     "side": ((-3.5, 9.5, 6), (4, 5), 420, (1, 0.95, 0.88), 60),
     "front": ((-6.5, -7.5, 7), (6, 6), 80, (0.92, 0.96, 1), 45),
 }
-TAPE = dict(west=-2.2, south=-2.2, east=38.7, north=23)
+TAPE = dict(west=-2.2, south=-2.2, east=38.7, north=17.2)
 GREEN = (0.004, 0.8, 0.26)
 SEEN = 0.45  # how bright the line looks, next to the light it throws
 
@@ -260,11 +266,14 @@ def render(name, out, scale, samples):
     tape(rng)
     home = ROUTE["home"]
     if view.get("rover"):
-        # The way out only, with the rover where it stops to turn back. Its light
-        # is 60 mm in front of the wheels. A flash at the end of the exposure
-        # freezes it, as a photographer would do.
+        # The way out only, with the rover where it stops to turn back, or at home
+        # again. Its light is 60 mm in front of the wheels. A flash at the end of
+        # the exposure freezes it, as a photographer would do.
         trail("out", ROUTE["points"][:home], view["light"], 0.3)
-        (_, x0, y0), (_, x1, y1) = ROUTE["points"][home - 60], ROUTE["points"][home - 1]
+        ends = (60, 0) if view.get("home") else (home - 60, home - 1)
+        (_, x0, y0), (_, x1, y1) = (ROUTE["points"][i] for i in ends)
+        if view.get("home"):  # it backs up to where it started, so it faces the field
+            x0, y0 = 2 * x1 - x0, 2 * y1 - y0
         heading = math.atan2(y1 - y0, x1 - x0)
         spot = (x1 / 100 - 0.6 * math.cos(heading), y1 / 100 - 0.6 * math.sin(heading))
         rover.build(spot, heading)

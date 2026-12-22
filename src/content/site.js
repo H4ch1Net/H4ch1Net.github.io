@@ -22,13 +22,27 @@ export const META = {
 export const HERO = {
   // Non-breaking spaces keep the second sentence on one line.
   title: "I'm Mauro. I\u00a0build\u00a0software.",
-  lede: "I'm a computer science student at California State University, San Bernardino, and I'm looking for software engineering roles.",
-  note: "My team's rover at the end of its sweep, modeled from photos of the real one. The green line is the route its code drives, recorded in a simulator.",
+  lede: "Computer science student at Cal State San Bernardino, graduating in 2029. I'm looking for software engineering roles.",
+  stack: ['Python', 'JavaScript', 'React', 'FastAPI', 'SQL'],
+}
+
+// Told while the page scrolls and the rover drives home (src/client/scene/hero.js).
+export const STORY = {
+  list: 'path',
+  steps: [
+    [
+      'No camera. No GPS.',
+      "This is my team's rover, and the green line is its route. It counts wheel turns, reads a gyro and watches the color of the floor.",
+    ],
+    ['It saves every move.', 'Each drive and each turn goes on a list.'],
+    ['To get home, it undoes them.', 'Last move first, with left and right swapped.'],
+  ],
 }
 
 export const WORK = {
   title: 'Projects',
-  lede: 'Two to start with, then the ones I built with AI.',
+  assisted: 'AI assisted',
+  more: 'More projects',
 }
 
 // Workstations imaged per run, before and after the PowerShell tool.
@@ -41,20 +55,15 @@ export const SETUP_TOOL = {
   ],
   note: 'Internal tool, no public code',
   chart: {
-    title: 'Workstations per run',
+    title: 'Workstations in one 8-hour day',
     of: 16,
-    before: { count: 4, label: 'Before: at most 4 in 8 hours' },
-    after: { count: 16, label: 'After: up to 16 in 3 to 4 hours' },
+    before: { count: 4, label: 'Before', result: 'At most 4 in 8 hours' },
+    after: { count: 16, label: 'With the tool', result: 'Up to 16 in 3 to 4 hours' },
   },
 }
 
-export const AI_WORK = {
-  title: 'Built with AI',
-  lede: 'AI wrote most of the code in these. Each page covers how it works and how it was tested.',
-}
-
 export const BACKGROUND = {
-  title: 'Background',
+  title: 'Experience',
   rows: [
     {
       title: 'Computer science student',
@@ -90,25 +99,34 @@ export const BACKGROUND = {
 export const RESULTS = {
   title: 'Results',
   more: 'All results and certifications',
+  league: 'National Cyber League, five seasons',
   page: {
     title: 'Results and certifications',
     lede: 'Security competitions since 2022, and the certifications I hold or am working on. Each Verify link opens the official record.',
   },
 }
 
+// medal: how src/client/medals.js draws the badge. `ring` is the text around it,
+// top then bottom. short: the same result in a few words, for the top of the page.
 export const HONORS = [
   {
-    mark: '1st',
+    id: 'mayors-cup',
+    medal: { mark: '1st', ring: 'Mayors Cyber Cup|College division 2025', metal: 'gold', shape: 'round' },
+    short: ['1st, college division', 'Mayors Cyber Cup 2025'],
     title: 'Inland Empire Mayors Cyber Cup 2025',
     detail: 'Won the college division with my team, and placed 3rd of 143 teams overall.',
   },
   {
-    mark: 'MVP',
+    id: 'ncas-mvp',
+    medal: { mark: 'MVP', ring: 'NASA NCAS|Team MVP 2026', metal: 'steel', shape: 'round' },
+    short: ['Team MVP', 'NASA NCAS 2026'],
     title: 'NASA NCAS 2026',
     detail: 'One of 4 Team MVPs chosen by mentors from 44 students.',
   },
   {
-    mark: 'Top 3%',
+    id: 'ncl-top-3',
+    medal: { mark: 'TOP|3%', metal: 'diamond', shape: 'gem' },
+    short: ['Top 3%, team', 'National Cyber League'],
     title: 'National Cyber League, Fall 2024',
     detail: 'Diamond tier in the team game.',
     verify: 'https://cyberskyline.com/verify/8N631HG39DG2',
@@ -117,6 +135,18 @@ export const HONORS = [
 
 // Tiers from lowest to highest, as the National Cyber League ranks them.
 export const TIERS = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond']
+const TIER_MEDALS = {
+  Bronze: { mark: 'B', metal: 'bronze', shape: 'hex' },
+  Silver: { mark: 'S', metal: 'platinum', shape: 'hex' },
+  Gold: { mark: 'G', metal: 'gold', shape: 'hex' },
+  Platinum: { mark: 'P', metal: 'platinum', shape: 'hex' },
+  Diamond: { mark: 'D', metal: 'diamond', shape: 'gem' },
+}
+/** The badge for a tier. "Diamond-3" is marked D3. */
+export function tierMedal({ tier, label }) {
+  const { mark, ...look } = TIER_MEDALS[tier]
+  return { ...look, mark: mark + (label.match(/\d+$/)?.[0] ?? '') }
+}
 
 // Oldest to newest. Labels match the cyberskyline.com verification pages.
 export const NCL_SEASONS = [
@@ -169,16 +199,11 @@ export const NCL_SEASONS = [
 
 export const COMPETITIONS = [
   {
-    name: 'Inland Empire Mayors Cyber Cup 2025, main event',
-    result: '3rd of 143 teams, 1470 of 2075 points',
+    name: 'Inland Empire Mayors Cyber Cup 2025',
+    result: '1st in the college division, 3rd of 143 teams overall',
   },
   { name: 'SoCal Cyber Cup 2024, final round', verify: 'https://cyberskyline.com/verify/8D3FU1H344UM' },
   { name: 'SoCal Cyber Cup, qualifier round', verify: 'https://cyberskyline.com/verify/UFVQF7TAVHP0' },
-  {
-    name: 'Inland Empire and Desert Mayors Cyber Cup 2023',
-    result: '25th of 91 teams, 725 of 2000 points',
-  },
-  { name: 'Also played', result: 'MetaCTF, SkillBit Flash CTF, Vegetable CTF' },
 ]
 
 export const CERTS = [

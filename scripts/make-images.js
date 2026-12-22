@@ -1,7 +1,8 @@
 // Draws the link-preview cards (public/cards/) and the raster icons. Run it
 // after adding a project or changing a title:
 //
-//   npx -y -p playwright node scripts/make-images.js
+//   npm install --no-save playwright    (once)
+//   node scripts/make-images.js
 //
 // Playwright is only needed here, so it is not a dependency of the site.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'

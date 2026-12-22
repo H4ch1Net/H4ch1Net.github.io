@@ -1,224 +1,616 @@
 /* Home ---------------------------------------------------------------- */
 
-/* The photo runs behind the header. The text sits on the bare floor at its
-   lower left, which the render was framed to leave empty. */
-.hero {
+/* The photo runs behind the header. The text sits on the bare floor at its lower
+   left, which the render was framed to leave empty. */
+.stage {
+  position: relative;
+  margin-top: calc(-1 * var(--top));
+}
+.stage__pin {
   position: relative;
   display: grid;
   align-items: end;
-  min-height: clamp(620px, 94svh, 1080px);
-  margin-top: calc(-1 * var(--top));
+  min-height: clamp(620px, 100svh, 1200px);
   overflow: clip;
   isolation: isolate;
 }
-.hero .photo {
-  position: absolute;
-  z-index: -2;
-  inset: 0;
-}
-.hero .photo img {
-  object-position: 62% 30%;
-}
-.hero::after {
+.stage__pin > :is(.photo, canvas, .stage__shade) {
   position: absolute;
   z-index: -1;
   inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stage .photo img {
+  object-position: 62% 30%;
+}
+.stage__pin > canvas {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.stage__pin > canvas.is-live {
+  opacity: 1;
+}
+.stage__shade {
   background:
-    linear-gradient(to bottom, rgb(10 10 10 / 0.9), rgb(10 10 10 / 0.62) 60px, transparent 150px),
-    linear-gradient(to top, var(--bg), rgb(10 10 10 / 0.66) 18%, transparent 46%),
-    radial-gradient(80% 80% at 4% 88%, rgb(10 10 10 / 0.8), rgb(10 10 10 / 0.5) 50%, transparent 78%);
-  content: '';
+    linear-gradient(to bottom, rgb(10 10 10 / 0.85), rgb(10 10 10 / 0.5) 60px, transparent 150px),
+    linear-gradient(to top, var(--bg), rgb(10 10 10 / 0.5) 12%, transparent 40%),
+    radial-gradient(74% 90% at 0% 82%, rgb(10 10 10 / 0.86), rgb(10 10 10 / 0.5) 55%, transparent 80%);
 }
-.hero__in {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 21em);
-  align-items: end;
-  gap: 40px clamp(40px, 8vw, 140px);
-  padding-top: 40vh;
-  padding-bottom: clamp(44px, 7vh, 84px);
+.stage__first {
+  grid-area: 1 / 1;
+  padding-top: calc(var(--top) + 32px);
+  padding-bottom: clamp(28px, 5vh, 56px);
 }
-.hero h1 {
+.stage h1 {
   max-width: 8.6em;
 }
-.hero__lede {
-  max-width: 29em;
+.stage__lede {
+  max-width: 27em;
   margin-top: 26px;
-  color: #cdd0cf;
-  font-size: 1.1875rem;
+  color: #d5d8d7;
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.5;
 }
-.hero .actions {
-  margin-top: 32px;
-}
-.hero__note {
+.stage__stack {
+  margin-top: 8px;
   color: #a9adab;
-  font-size: 0.9375rem;
-  line-height: 1.55;
 }
-.hero__note a {
-  white-space: nowrap;
+.stage .actions {
+  margin-top: 28px;
+}
+.stage__story {
+  display: none;
+}
+
+/* Three results, right where a first look lands */
+.proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px clamp(24px, 3.4vw, 56px);
+  margin-top: clamp(32px, 6vh, 64px);
+}
+.proof a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #b9bcbb;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.proof .medal {
+  width: 68px;
+}
+.proof strong {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.proof a:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+/* With JavaScript the photo stays put while the page scrolls past it, and the
+   rover drives home (client/scene/hero.js). */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 540px) {
+  .stage:not(.is-still) {
+    height: 420svh;
+  }
+  .stage:not(.is-still) .stage__pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 0;
+  }
+  /* It starts in the dark. If the live scene is late, the lights come up anyway. */
+  .stage:not(.is-still) .photo {
+    animation: lights-up 1.2s 2.6s ease-out backwards;
+  }
+  @keyframes lights-up {
+    from {
+      opacity: 0.22;
+    }
+  }
+  .stage__story {
+    position: absolute;
+    inset: var(--top) 0 0;
+    display: grid;
+    grid-template-columns: minmax(0, 27vw) 1fr;
+    align-content: center;
+    gap: clamp(28px, 6vh, 64px) 0;
+    pointer-events: none;
+  }
+  .stage__steps {
+    display: grid;
+  }
+  .stage__steps > div {
+    grid-area: 1 / 1;
+    align-self: end;
+    opacity: 0;
+    translate: 0 24px;
+    transition:
+      opacity 0.35s,
+      translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .stage__steps p:first-child {
+    color: var(--ink);
+    font: 600 clamp(1.75rem, 3.3vw, 3.5rem) / 1.02 var(--display);
+    letter-spacing: -0.032em;
+    text-wrap: balance;
+  }
+  .stage__steps p + p {
+    max-width: 24em;
+    margin-top: 16px;
+    font-size: clamp(1rem, 1.2vw, 1.125rem);
+  }
+  [data-step='1'] .stage__steps > :nth-child(1),
+  [data-step='2'] .stage__steps > :nth-child(2),
+  [data-step='3'] .stage__steps > :nth-child(3) {
+    opacity: 1;
+    translate: 0 0;
+    transition-delay: 0.12s;
+  }
+  .stage__steps > :nth-child(1) {
+    transition-delay: 0s;
+  }
+
+  /* The program's list of moves. The last one is undone first. */
+  .moves {
+    --row: 1.9em;
+    grid-column: 1;
+    opacity: 0;
+    color: var(--muted);
+    font: 400 clamp(0.8125rem, 1vw, 1rem) / var(--row) var(--mono);
+    transition: opacity 0.4s;
+  }
+  [data-step='2'] .moves,
+  [data-step='3'] .moves {
+    opacity: 1;
+  }
+  .moves > p {
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+  .moves > p::after {
+    color: var(--muted);
+    content: ' = [';
+  }
+  .moves:has([data-left='-1']) > p::after {
+    content: ' = []';
+  }
+  .moves ol {
+    height: calc(6 * var(--row));
+    overflow: clip;
+    -webkit-mask: linear-gradient(transparent, #000 60%);
+    mask: linear-gradient(transparent, #000 60%);
+  }
+  .moves li {
+    padding-left: 1.4em;
+    translate: 0 calc((5 - var(--left, 28)) * var(--row));
+    transition:
+      translate 0.18s,
+      opacity 0.18s,
+      color 0.1s;
+    white-space: pre;
+  }
+  .moves .now {
+    color: var(--accent);
+  }
+  .moves .now::after {
+    content: '   undo';
+  }
+  .moves .gone {
+    opacity: 0;
+  }
 }
 
 .section {
   padding-block: var(--section);
+  overflow-x: clip; /* the light under the clips is wider than a small screen */
 }
 .section + .section {
   padding-top: 0;
 }
-.section__head {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: end;
-  gap: 16px var(--gap);
-  margin-bottom: clamp(36px, 5vw, 64px);
+.stage + .section {
+  padding-top: clamp(64px, 8vw, 120px);
 }
-.section__head p {
-  max-width: 36em;
+.section h2 {
+  margin-bottom: clamp(40px, 6vw, 88px);
 }
 
-/* The two projects that come first: words on the left, evidence on the right */
-.feature {
+/* The real rover: two clips, set like prints on a table */
+.real {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  align-items: start;
-  gap: 32px clamp(32px, 6vw, 96px);
-  padding-block: clamp(40px, 5vw, 64px);
-  border-top: 1px solid var(--line);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 32px var(--gap);
 }
-.feature__text > * + * {
-  margin-top: 16px;
+.real > :nth-child(1) {
+  grid-column: 1 / 9;
 }
-.feature__text h3 {
-  font-size: clamp(1.625rem, 2.4vw, 2rem);
-  line-height: 1.15;
-  letter-spacing: -0.032em;
+.real > :nth-child(2) {
+  grid-column: 9 / -1;
+  align-self: end;
+  padding-bottom: 46px;
 }
-.feature__text h3 a {
+.real > :nth-child(3) {
+  grid-column: 6 / -1;
+  grid-row: 2;
+}
+.real > :nth-child(4) {
+  grid-column: 1 / 6;
+  grid-row: 2;
+  align-self: center;
+  padding-right: 6%;
+}
+.real h3,
+.screen h3,
+.day h3 {
+  font-size: clamp(1.875rem, 3.1vw, 3rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+:is(.real, .screen) h3 a {
   text-decoration: none;
 }
-.feature__text h3 a:hover {
+:is(.real, .screen) h3 a:hover {
   text-decoration: underline;
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.14em;
 }
-.feature__text h3 + .muted {
-  margin-top: 6px;
+.real__text > * + * {
+  margin-top: 12px;
 }
-.feature .code {
-  padding: clamp(20px, 2.4vw, 32px);
-  font-size: 0.9375rem;
+.real h4 {
+  margin-top: 32px;
+  font-size: 1.1875rem;
 }
-.section__head--sub {
-  margin-top: clamp(40px, 5vw, 72px);
-  margin-bottom: 36px;
-  padding-top: clamp(40px, 5vw, 64px);
-  border-top: 1px solid var(--line);
+.real__text > h4:first-child {
+  margin-top: 0;
+  font: 600 clamp(1.625rem, 2.4vw, 2.25rem) / 1.1 var(--display);
+  letter-spacing: -0.028em;
 }
-.section__head--sub h3 {
-  font-size: clamp(1.625rem, 2.4vw, 2rem);
-  letter-spacing: -0.032em;
+.real .links {
+  margin-top: 20px;
 }
 
-/* Workstations per run, one square each */
-.runs {
-  padding: clamp(20px, 2.4vw, 32px);
+/* One project per screen. Its light falls on the floor under it. */
+.screen {
+  --glow: 0 227 140;
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  align-items: center;
+  gap: 32px clamp(32px, 5vw, 88px);
+  margin-top: var(--section);
+}
+.screen--amber {
+  --glow: 255 176 32;
+}
+.screen--coral {
+  --glow: 255 112 88;
+}
+.screen:nth-child(even) {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+}
+.screen:nth-child(even) .clip {
+  order: 2;
+}
+.screen .clip {
+  position: relative;
+}
+.screen .clip::before {
+  position: absolute;
+  z-index: -1;
+  inset: 8% -9% -16%;
+  background:
+    radial-gradient(50% 17% at 50% 82%, rgb(var(--glow) / 0.36), transparent),
+    radial-gradient(50% 50% at 50% 50%, rgb(var(--glow) / 0.13), transparent);
+  content: '';
+}
+.screen .clip__frame {
+  border-color: rgb(var(--glow) / 0.28);
+}
+.screen__text > * + * {
+  margin-top: 16px;
+}
+.screen__kind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  color: var(--muted);
+}
+.screen__number {
+  max-width: 17em;
+  font-size: 0.9688rem;
+  line-height: 1.45;
+}
+.screen__number strong {
+  display: block;
+  margin-bottom: 4px;
+  font: 600 clamp(2.5rem, 4vw, 3.75rem) / 1 var(--display);
+  letter-spacing: -0.04em;
+}
+
+/* Pictures rise out of the dark as they come up the page. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.real, .screen) .clip__frame {
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 34%;
+    }
+    @keyframes arrive {
+      from {
+        opacity: 0.15;
+        scale: 0.9;
+        translate: 0 70px;
+      }
+    }
+  }
+}
+
+/* One working day, before and after */
+.day {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  align-items: center;
+  gap: 40px clamp(32px, 5vw, 88px);
+  margin-top: var(--section);
+}
+.day__text > * + * {
+  margin-top: 16px;
+}
+.day__chart {
+  --day: 5.6s;
+  padding: clamp(22px, 3vw, 44px);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--raised);
+  background: linear-gradient(to bottom, #141616, #0e0f0f);
 }
-.runs figcaption {
-  margin-top: 0;
-  color: var(--ink);
-  font-size: 1.0625rem;
+.day__chart figcaption {
+  margin: 0;
+  color: var(--muted);
+}
+.day__row {
+  margin-top: 28px;
+}
+.day__row p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 20px;
+}
+.day__row strong {
   font-weight: 500;
 }
-.runs__row {
-  margin-top: 26px;
-}
-.runs__row div {
+.day__desks {
   display: grid;
   grid-template-columns: repeat(16, minmax(0, 1fr));
   gap: clamp(3px, 0.6vw, 8px);
   margin-top: 12px;
 }
-.runs__row span {
-  aspect-ratio: 1;
+.day__desks span {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
   border: 1px solid var(--line-strong);
   border-radius: 4px;
 }
-.runs__row .on {
-  border-color: #8d9190;
-  background: #8d9190;
-}
-.runs__row:last-child .on {
-  border-color: var(--accent);
-  background: var(--accent);
-}
-
-/* Projects built with AI */
-.cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 48px var(--gap);
-}
-.card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-}
-.card .shot {
-  margin-bottom: 20px;
-  transition: border-color 0.2s;
-}
-.card:hover .shot {
-  border-color: var(--line-strong);
-}
-.card h3 a {
-  text-decoration: none;
-}
-/* The whole card opens the project; its other links sit above that. */
-.card h3 a::after {
+.day__desks .on::before {
   position: absolute;
   inset: 0;
-  border-radius: var(--radius);
+  background: #8d9190;
+  transform-origin: bottom;
   content: '';
 }
-.card h3 a:focus-visible {
-  outline: none;
+.day__row--after .on {
+  border-color: var(--accent);
 }
-.card h3 a:focus-visible::after {
-  outline: 2px solid var(--accent);
-  outline-offset: 6px;
+.day__row--after .on::before {
+  background: var(--accent);
 }
-.card h3 + p {
-  margin-top: 8px;
-}
-.card .links {
-  margin-top: auto;
-  padding-top: 12px;
-  font-size: 0.9688rem;
-}
-.card .links a {
+.day__clock {
   position: relative;
+  margin-top: 32px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-strong);
+}
+.day__clock > span {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ink);
+  transform-origin: left;
+}
+.day__clock ol {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .day__chart:not(.is-seen) .on::before,
+  .day__chart:not(.is-seen) .day__clock > span {
+    transform: scale(0);
+  }
+  .is-seen .day__clock > span {
+    animation: across var(--day) linear both;
+  }
+  .is-seen .on::before {
+    animation: up var(--day) linear both;
+  }
+  /* Up to 16 are ready after 3 to 4 hours of the 8. */
+  .is-seen .day__row--after .on::before {
+    animation-duration: calc(var(--day) * 3.5 / 8);
+  }
+  .is-seen .on {
+    animation: ready 0.5s var(--day) both;
+  }
+  .is-seen .day__row--after .on {
+    animation: ready-green 0.7s calc(var(--day) * 3.5 / 8) both;
+  }
+  @keyframes across {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes up {
+    from {
+      transform: scaleY(0);
+      opacity: 0.35;
+    }
+    99% {
+      opacity: 0.35;
+    }
+  }
+  @keyframes ready {
+    from {
+      border-color: var(--line-strong);
+    }
+  }
+  @keyframes ready-green {
+    from {
+      border-color: var(--line-strong);
+    }
+    30% {
+      box-shadow: 0 0 34px rgb(0 227 140 / 0.7);
+    }
+  }
 }
 
-.more {
-  margin-top: clamp(48px, 6vw, 80px);
-  border-bottom: 1px solid var(--line);
-}
-.more > li {
+/* Results */
+.honors {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
-  gap: 2px var(--gap);
-  padding-block: 10px;
-  border-top: 1px solid var(--line);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px clamp(28px, 5vw, 88px);
 }
-.more > li > * {
-  padding-block: 6px;
+.honors .medal {
+  max-width: 340px;
 }
-.more a {
-  justify-self: start;
+.honors .honors__name {
+  margin: 32px 0 8px;
+}
+.honors__name,
+.league__name {
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.league__season {
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+.league {
+  margin-top: clamp(64px, 8vw, 120px);
+}
+.league > ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0 var(--gap);
+  margin-top: 26px;
+}
+.league li {
+  padding-top: 16px;
+  border-top: 1px solid var(--line-strong);
+}
+.league .league__season {
+  margin-bottom: 14px;
+}
+.league a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding-block: 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.league .medal {
+  width: clamp(52px, 5vw, 72px);
+}
+.league strong {
+  display: block;
+  font-size: 1rem;
+}
+.league a:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+.results__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 28px;
 }
 
-/* Background */
+/* More projects */
+.more {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 0 clamp(32px, 6vw, 96px);
+}
+.more h2 {
+  grid-column: 1 / -1;
+}
+.more ul {
+  position: relative;
+  grid-column: 1;
+}
+.more li {
+  display: grid;
+  gap: 2px;
+  padding-block: 22px;
+  border-top: 1px solid var(--line);
+  transition: opacity 0.2s;
+}
+.more li > a {
+  justify-self: start;
+  font: 600 clamp(1.375rem, 2vw, 1.875rem) / 1.2 var(--display);
+  letter-spacing: -0.026em;
+  text-decoration: none;
+}
+.more li > a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+.more li > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.more .shot {
+  position: absolute;
+  top: 0;
+  left: calc(100% + clamp(32px, 6vw, 96px));
+  width: calc(100% * 5 / 7);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.25s,
+    scale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  scale: 0.96;
+}
+.more ul:not(:has(li:is(:hover, :focus-within) .shot)) li:first-child .shot,
+.more li:is(:hover, :focus-within) .shot {
+  opacity: 1;
+  scale: 1;
+}
+@media (hover: hover) {
+  .more ul:has(li:hover) li:not(:hover) {
+    opacity: 0.45;
+  }
+}
+
+/* Experience */
 .jobs > li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
@@ -239,93 +631,6 @@
   max-width: 44em;
 }
 
-/* Results */
-.honors {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 40px var(--gap);
-}
-.honors > li {
-  padding-top: 24px;
-  border-top: 1px solid var(--line-strong);
-}
-.honors__mark {
-  color: var(--ink);
-  font-size: clamp(3rem, 5.4vw, 4.75rem);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.055em;
-}
-.honors h3 {
-  margin: 28px 0 6px;
-  font-size: 1.125rem;
-}
-
-.ncl {
-  margin-top: clamp(56px, 7vw, 96px);
-}
-.ncl h2,
-.lists h2 {
-  font-size: 1.5rem;
-  line-height: 1.25;
-  letter-spacing: -0.024em;
-}
-.ncl table {
-  width: 100%;
-  margin-top: 22px;
-}
-.ncl thead th {
-  padding: 0 16px 12px 0;
-  color: var(--muted);
-  font-size: 0.9375rem;
-  font-weight: 400;
-  text-align: left;
-}
-.ncl tbody th {
-  color: var(--body);
-  font-weight: 400;
-  text-align: left;
-  white-space: nowrap;
-}
-.ncl tbody th,
-.ncl td {
-  width: 33.33%;
-  padding: 6px 16px 6px 0;
-  border-top: 1px solid var(--line);
-}
-.tier {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 14px;
-  padding-block: 11px;
-  text-decoration: none;
-}
-.tier:hover .tier__name {
-  text-decoration: underline;
-}
-.tier__bar {
-  display: flex;
-  gap: 3px;
-}
-.tier__bar span {
-  width: 12px;
-  height: 4px;
-  border-radius: 1px;
-  background: #2b2e2d;
-}
-.tier__bar .on {
-  background: #a9adab;
-}
-.tier__bar .on:nth-child(5),
-.tier__bar:has(.on:nth-child(5)) .on {
-  background: var(--accent);
-}
-.tier__pct {
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
 .lists {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -334,6 +639,11 @@
 }
 .lists h2 {
   padding-bottom: 22px;
+  font-size: clamp(1.625rem, 2.6vw, 2.25rem);
+  letter-spacing: -0.028em;
+}
+.project__summary + .honors {
+  margin-top: clamp(40px, 5vw, 72px);
 }
 .rows > li {
   display: flex;
@@ -352,7 +662,8 @@
   position: relative;
   display: grid;
   align-items: center;
-  min-height: min(48vw, 760px);
+  min-height: clamp(560px, 50vw, 960px);
+  overflow: clip;
   isolation: isolate;
 }
 .contact .photo {
@@ -361,25 +672,21 @@
   inset: 0;
 }
 .contact .photo img {
-  object-position: 78% 40%;
+  object-position: 70% 60%;
 }
 .contact::after {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background:
-    linear-gradient(to bottom, var(--bg), transparent 11%, transparent 80%, var(--bg)),
-    linear-gradient(to right, var(--bg) 6%, rgb(10 10 10 / 0.9) 34%, transparent 66%);
+  background: linear-gradient(to bottom, var(--bg), transparent 24%, transparent 82%, var(--bg));
   content: '';
 }
-.contact__text {
-  padding-block: 120px;
-}
-.contact__text > * {
-  max-width: 30em;
+.contact__text h2 {
+  max-width: 6em;
 }
 .contact__text > div {
-  margin-top: 24px;
+  max-width: 26em;
+  margin-top: 28px;
 }
 .contact__mail {
   display: flex;
@@ -387,7 +694,7 @@
   align-items: center;
   gap: 12px 18px;
   margin-block: 28px 20px;
-  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-size: clamp(1.25rem, 2vw, 1.625rem);
   letter-spacing: -0.02em;
 }
 .contact__mail .button {
@@ -398,14 +705,29 @@
 .contact .links span {
   padding-block: 6px;
 }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .contact .photo img {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% contain 100%;
+    }
+    @keyframes settle {
+      from {
+        opacity: 0.2;
+        scale: 1.14;
+      }
+    }
+  }
+}
 
 /* Project pages -------------------------------------------------------- */
 
 .project__head {
-  padding-block: clamp(40px, 6vw, 88px) clamp(40px, 5vw, 64px);
+  padding-block: clamp(28px, 3.4vw, 52px) clamp(36px, 4vw, 56px);
 }
 .back {
-  margin-bottom: clamp(28px, 4vw, 48px);
+  margin-bottom: clamp(20px, 2.4vw, 32px);
 }
 .back a {
   display: inline-block;
@@ -428,65 +750,253 @@
 .missing .actions {
   margin-top: 32px;
 }
+.project__kind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 22px;
+  color: var(--muted);
+}
+.project__kind + .project__summary {
+  margin-top: 10px;
+}
 figcaption {
   margin-top: 14px;
   color: var(--muted);
   font-size: 0.9375rem;
 }
-.project__body {
+/* The project in use, next to the facts */
+.project__open {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
   align-items: start;
-  gap: 48px var(--gap);
-  padding-block: clamp(64px, 8vw, 112px) var(--section);
+  gap: 32px clamp(32px, 4vw, 64px);
 }
-.project__body aside {
-  position: sticky;
-  top: calc(var(--top) + 32px);
-  max-width: 19em;
+.project__lead {
+  color: var(--ink);
+  font-size: 1.125rem;
+  line-height: 1.55;
 }
-.project__body aside dl {
+.project__facts {
   display: grid;
-  gap: 4px;
+  gap: 2px;
+  margin-top: 28px;
   font-size: 0.9688rem;
 }
-.project__body aside dt {
-  margin-top: 18px;
+.project__facts dt {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
   color: var(--muted);
 }
-.project__body aside dt:first-child {
-  margin-top: 0;
-}
-.project__body aside dd {
+.project__facts dd {
   color: var(--ink);
+}
+.project__body {
+  display: grid;
+  gap: clamp(88px, 11vw, 168px);
+  padding-block: clamp(88px, 11vw, 168px) var(--section);
+}
+.part {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 0 clamp(32px, 4vw, 64px);
+}
+.part h2 {
+  max-width: 9em;
+  font-size: clamp(1.875rem, 3.3vw, 3.25rem);
+  line-height: 1.04;
 }
 .prose {
   max-width: 43em;
 }
-.prose > section {
-  margin-top: 56px;
-}
-.prose h2 {
-  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
-  line-height: 1.2;
-  letter-spacing: -0.028em;
-}
 .prose p,
 .prose .terminal,
-.prose figure {
+.prose .code {
   margin-top: 18px;
 }
-.prose .prose__lead {
-  margin-top: 0;
+.part .prose > :first-child {
+  margin-top: 0.4em;
+}
+.part .prose > p:first-child {
+  color: #c9cccb;
+  font-size: 1.125rem;
+}
+.prose .code,
+.prose .terminal {
+  margin-top: 28px;
+}
+.part > :is(.run, .part__media) {
+  grid-column: 1 / -1;
+  margin-top: clamp(32px, 4vw, 56px);
+}
+.part__media {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+  gap: 40px var(--gap);
+}
+.part__media > * {
+  grid-column: span 6;
+}
+.part__media--1 > * {
+  grid-column: 1 / -1;
+}
+.part__media--4 > :is(:nth-child(1), :nth-child(3)) {
+  grid-column: span 7;
+}
+.part__media--4 > :is(:nth-child(2), :nth-child(4)) {
+  grid-column: span 5;
+}
+.part__media--4 > :nth-child(4) {
+  order: 1;
+}
+.part__media .code {
+  align-self: stretch;
+}
+.part__note {
+  grid-column: 1 / -1;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+/* One full run. The drawing is what is there without the live scene. */
+.run__frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: 82svh;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #0d0e0e;
+}
+.run__frame > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.run canvas {
+  opacity: 0;
+  cursor: grab;
+  touch-action: pan-y;
+  transition: opacity 0.6s;
+}
+.run canvas:active {
+  cursor: grabbing;
+}
+.run.is-live canvas {
+  opacity: 1;
+}
+.run__tiles {
+  stroke: #1c1f1f;
+  stroke-width: 0.05;
+}
+.run__tape {
+  stroke: #1d5fc4;
+  stroke-width: 0.3;
+}
+.run__line {
+  stroke: var(--accent);
+  stroke-width: 0.2;
+  stroke-linejoin: round;
+}
+.run__controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 13em auto;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 16px;
+}
+.run__controls[hidden] {
+  display: none;
+}
+.run__controls button {
+  min-width: 5.4em;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: none;
   color: var(--ink);
-  font-size: 1.1875rem;
-  line-height: 1.55;
+  font: inherit;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  cursor: pointer;
 }
-.prose figure {
-  margin-top: 36px;
+.run__controls button:hover,
+.run__controls [aria-pressed='true'] {
+  background: #202323;
 }
-.prose figure figcaption {
-  margin-top: 14px;
+.run__time {
+  position: relative;
+  height: 40px;
+}
+/* One mark for each move, as long as the move takes. The slider lies over them. */
+.run__moves {
+  position: absolute;
+  inset: 13px 0;
+  display: flex;
+  gap: 2px;
+}
+.run__moves span {
+  flex: 1 1 0;
+  border-radius: 2px;
+  background: #2b2e2e;
+}
+.run__moves .done {
+  background: #7d8180;
+}
+.run__moves .now {
+  background: var(--accent);
+}
+.run__time input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+.run__time input::-webkit-slider-thumb {
+  appearance: none;
+  width: 4px;
+  height: 30px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+.run__time input::-moz-range-thumb {
+  width: 4px;
+  height: 30px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--ink);
+}
+.run__now {
+  color: var(--ink);
+  font: 400 0.875rem/1.4 var(--mono);
+  white-space: nowrap;
+}
+
+/* A project's clip grows into the one on its page. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-morph='rover'] {
+    view-transition-name: rover;
+  }
+  [data-morph='lunar-navigator'] {
+    view-transition-name: lunar-navigator;
+  }
+  [data-morph='sentryd'] {
+    view-transition-name: sentryd;
+  }
+  [data-morph='recurse'] {
+    view-transition-name: recurse;
+  }
 }
 .facts {
   margin-top: 26px;
@@ -519,98 +1029,13 @@ figcaption {
 }
 .next__name {
   color: var(--ink);
-  font-size: clamp(2.125rem, 4vw, 3.375rem);
-  font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.04em;
+  font: 600 clamp(2.125rem, 5vw, 5rem) / 1.02 var(--display);
+  letter-spacing: -0.035em;
 }
 .next a:hover .next__name {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.16em;
-}
-
-/* A render inside a project page */
-.project .photo img {
-  border-radius: var(--radius);
-}
-
-/* The route from above */
-.map {
-  position: relative;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--raised);
-}
-/* The drawing is in millimeters, so lines get thicker where it is shown small. */
-.map svg {
-  --px: 3.7px;
-}
-.map__tiles {
-  stroke: #1f2222;
-  stroke-width: var(--px);
-}
-.map__tape {
-  stroke: #1d5fc4;
-  stroke-width: calc(4 * var(--px));
-}
-.map__plan {
-  stroke: #6c716f;
-  stroke-width: var(--px);
-  stroke-dasharray: calc(5 * var(--px)) calc(6 * var(--px));
-}
-.map__out {
-  stroke: var(--accent);
-  stroke-width: calc(3.5 * var(--px));
-  stroke-linejoin: round;
-}
-.map__back {
-  stroke: #eafff5;
-  stroke-width: calc(1.25 * var(--px));
-}
-.map__end {
-  fill: var(--ink);
-}
-.map__key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 26px;
-  padding: 0 clamp(18px, 3vw, 36px) clamp(16px, 2.4vw, 28px);
-  font-size: 0.9375rem;
-}
-.map__key li::before {
-  display: inline-block;
-  width: 26px;
-  margin-right: 10px;
-  border-top: 3px solid var(--accent);
-  vertical-align: 0.25em;
-  content: '';
-}
-.map__key .map__key-plan::before {
-  border-top: 1px dashed #8d9190;
-}
-.map__key .map__key-back::before {
-  border-top: 1px solid #eafff5;
-}
-/* The rover drives the route once, out and then home. */
-@media (prefers-reduced-motion: no-preference) {
-  .map__out,
-  .map__back {
-    stroke-dasharray: 1;
-    animation: drive 2.6s 0.3s linear both;
-  }
-  .map__back {
-    animation-duration: 1.7s;
-    animation-delay: 2.9s;
-  }
-  @keyframes drive {
-    from {
-      stroke-dashoffset: 1;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
 }
 
 /* Logs and the 404 page */
@@ -633,94 +1058,164 @@ figcaption {
 
 @media (max-width: 799px) {
   /* The photo sits above the text and fades into the page. */
-  .hero {
-    min-height: 0;
-  }
-  .hero .photo {
-    bottom: auto;
+  .stage .photo {
     height: 112vw;
     max-height: 66svh;
   }
-  .hero .photo img {
+  .stage .photo img {
     object-position: 50% 30%;
   }
-  .hero::after {
-    bottom: auto;
-    height: 112vw;
-    max-height: 66svh;
+  .stage__shade {
     background:
       linear-gradient(to bottom, rgb(10 10 10 / 0.6), transparent 110px),
-      linear-gradient(to top, var(--bg), rgb(10 10 10 / 0.72) 22%, transparent 56%);
+      linear-gradient(to top, var(--bg) 34%, rgb(10 10 10 / 0.8) 48%, transparent 66%);
+    transition: opacity 0.4s;
   }
-  .hero__in {
+  .stage:not([data-step='0']) .stage__shade {
+    opacity: 0.35;
+  }
+  .stage__stack {
+    display: none;
+  }
+  .stage__lede {
+    margin-top: 16px;
+  }
+  .stage .actions {
+    margin-top: 20px;
+  }
+  .stage .button {
+    padding-inline: 16px;
+  }
+  .proof {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 26px;
+  }
+  .proof a {
+    display: block;
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+  .proof .medal {
+    width: 52px;
+    margin-bottom: 8px;
+  }
+  .proof strong {
+    font-size: 0.8125rem;
+  }
+  .stage__story {
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-    padding-top: min(84vw, 50svh);
-    padding-bottom: 0;
+    align-content: space-between;
+    padding-block: 20px 28px;
   }
-  .hero__lede {
-    font-size: 1.0625rem;
+  .stage__steps > div {
+    align-self: start;
   }
-  .section__head,
-  .feature,
-  .cards,
-  .jobs > li,
+  .stage__steps p + p {
+    margin-top: 10px;
+  }
+  .moves ol {
+    height: calc(8 * var(--row));
+  }
+  .moves li {
+    translate: 0 calc((7 - var(--left, 28)) * var(--row));
+  }
+  .real,
+  .screen,
+  .screen:nth-child(even),
+  .day,
   .honors,
+  .more,
+  .jobs > li,
   .lists,
-  .project__body,
+  .project__open,
+  .part,
   .facts > div,
   .logs > li {
     grid-template-columns: minmax(0, 1fr);
   }
-  .map svg {
-    --px: 10px;
+  .real > :nth-child(n) {
+    grid-area: auto;
+    padding: 0;
   }
-  .feature .code {
-    font-size: 0.8125rem;
+  .real > :nth-child(3) {
+    margin-top: 24px;
   }
-  .runs__row div {
+  .screen:nth-child(even) .clip {
+    order: 0;
+  }
+  .screen .clip::before {
+    inset-inline: -4%;
+  }
+  .day__desks {
     grid-template-columns: repeat(8, minmax(0, 1fr));
     gap: 6px;
   }
-  .more > li {
-    grid-template-columns: minmax(0, 1fr) auto;
+  .day__desks span {
+    aspect-ratio: 1;
   }
-  .more > li > :nth-child(2) {
-    grid-area: 2 / 1 / auto / -1;
-    padding-top: 0;
+  .day__row--before span:nth-child(n + 9) {
+    display: none;
   }
-  .honors h3 {
+  .honors .medal {
+    max-width: 220px;
+  }
+  .honors .honors__name {
+    margin-top: 18px;
+  }
+  .league > ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .league li {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+  }
+  .league .league__season {
+    grid-column: 1 / -1;
+    margin-bottom: 4px;
+  }
+  .more .shot {
+    display: none;
+  }
+  .part__media > :nth-child(n) {
+    grid-column: 1 / -1;
+  }
+  .part .prose {
     margin-top: 16px;
   }
-  .ncl tbody th,
-  .ncl td {
-    width: auto;
-    padding-right: 10px;
+  .run__frame {
+    aspect-ratio: 4 / 5;
   }
-  .ncl tbody th {
-    font-size: 0.9375rem;
+  .run__controls {
+    grid-template-columns: auto 1fr auto;
   }
-  .tier__pct {
-    width: 100%;
-    font-size: 0.875rem;
+  .run__time {
+    grid-column: 1 / -1;
+    order: -1;
   }
-  .project__body aside {
-    position: static;
-    max-width: none;
+  .run__now {
+    text-align: center;
+    font-size: 0.8125rem;
   }
   .contact {
     align-items: end;
   }
   .contact .photo {
     bottom: auto;
-    height: 74vw;
+    height: 96vw;
+  }
+  .contact .photo img {
+    object-position: 74% 60%;
   }
   .contact::after {
     bottom: auto;
-    height: 74vw;
-    background: linear-gradient(to bottom, var(--bg), transparent 16%, transparent 50%, var(--bg));
+    height: 96vw;
+    background: linear-gradient(to bottom, var(--bg), transparent 16%, transparent 60%, var(--bg));
   }
   .contact__text {
-    padding-block: 72vw 88px;
+    padding-block: 84vw 88px;
   }
 }

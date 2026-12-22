@@ -34,7 +34,9 @@ LIGHTS = {
 
 
 class Rover:
-    def __init__(self, scale):
+    def __init__(self, scale, fine=True):
+        self.fine = fine  # False makes the lighter model that the website draws live
+        self.group = "body"
         self.root = bpy.data.objects.new("rover", None)
         self.root.scale = (scale,) * 3
         bpy.context.scene.collection.objects.link(self.root)
@@ -66,6 +68,7 @@ class Rover:
         o = bpy.data.objects.new(name, data)
         bpy.context.scene.collection.objects.link(o)
         o.parent = self.root
+        o["group"] = self.group
         o.matrix_local = matrix
         return o
 
@@ -77,18 +80,20 @@ class Rover:
             narrow = taper if v.co.x > 0 else 1
             v.co = Vector((v.co.x * size[0], v.co.y * size[1] * narrow, v.co.z * size[2] * narrow))
         if bevel:
-            bmesh.ops.bevel(bm, geom=bm.edges[:], offset=bevel, segments=3, profile=0.5, affect="EDGES")
+            bmesh.ops.bevel(bm, geom=bm.edges[:], offset=bevel, segments=3 if self.fine else 1, profile=0.5, affect="EDGES")
         mesh = bpy.data.meshes.new("box")
         bm.to_mesh(mesh)
         return self.place(mesh, paint, Matrix.Translation(at) @ rotation(turn))
 
     def rod(self, start, end, radius, paint, sides=24, bevel=0.5):
         start, end = Vector(start), Vector(end)
+        if not self.fine:
+            sides, bevel = max(8, sides // 2), bevel if radius > 6 else 0
         bm = bmesh.new()
         bmesh.ops.create_cone(bm, cap_ends=True, segments=sides, radius1=radius, radius2=radius, depth=(end - start).length)
         if bevel:
             rims = [e for e in bm.edges if abs(e.verts[0].co.z - e.verts[1].co.z) < 1e-4]
-            bmesh.ops.bevel(bm, geom=rims, offset=bevel, segments=2, affect="EDGES")
+            bmesh.ops.bevel(bm, geom=rims, offset=bevel, segments=2 if self.fine else 1, affect="EDGES")
         for f in bm.faces:
             f.smooth = abs(f.normal.z) < 0.5
         mesh = bpy.data.meshes.new("rod")
@@ -103,7 +108,7 @@ class Rover:
             bm = bmesh.new()
             bmesh.ops.create_cube(bm, size=1)
             bmesh.ops.scale(bm, vec=(wide, thin, (end - start).length), verts=bm.verts)
-            bmesh.ops.bevel(bm, geom=bm.edges[:], offset=0.4, segments=2, affect="EDGES")
+            bmesh.ops.bevel(bm, geom=bm.edges[:], offset=0.4, segments=2 if self.fine else 1, affect="EDGES")
             mesh = bpy.data.meshes.new("axle")
             bm.to_mesh(mesh)
             self.place(mesh, paint, frame)
@@ -112,7 +117,7 @@ class Rover:
         """A flat part cut from a sheet: the first outline is the edge, the rest are holes."""
         curve = bpy.data.curves.new("flat", "CURVE")
         curve.dimensions, curve.fill_mode = "2D", "BOTH"
-        curve.extrude, curve.bevel_depth, curve.bevel_resolution = thick / 2 - bevel, bevel, 2
+        curve.extrude, curve.bevel_depth, curve.bevel_resolution = thick / 2 - bevel, bevel, 2 if self.fine else 0
         for outline in outlines:
             spline = curve.splines.new("POLY")
             spline.points.add(len(outline) - 1)
@@ -131,11 +136,11 @@ class Rover:
         z = (Vector(holes) - Vector(holes).dot(x) * x).normalized()
         y = z.cross(x)
         frame = Matrix((x, y, z)).transposed().to_4x4()
-        r = 3.75
-        edge = [(-r * math.sin(a), r * math.cos(a)) for a in arc(0, math.pi, 12)]
-        edge += [(length + r * math.sin(a), -r * math.cos(a)) for a in arc(0, math.pi, 12)]
+        r, round_ = 3.75, 12 if self.fine else 6
+        edge = [(-r * math.sin(a), r * math.cos(a)) for a in arc(0, math.pi, round_)]
+        edge += [(length + r * math.sin(a), -r * math.cos(a)) for a in arc(0, math.pi, round_)]
         count = round(length / STUD)
-        cuts = [ring(2.55, i * length / count) for i in range(count + 1)]
+        cuts = [ring(2.55, i * length / count, 20 if self.fine else 10) for i in range(count + 1)]
         return self.flat([edge, *cuts], thick, paint, Matrix.Translation(start) @ frame)
 
     def bent(self, points, holes, paint):
@@ -164,8 +169,8 @@ class Rover:
 
     def cable(self, points, radius=2.1):
         curve = bpy.data.curves.new("cable", "CURVE")
-        curve.dimensions, curve.bevel_depth, curve.bevel_resolution = "3D", radius, 4
-        curve.resolution_u = 16
+        curve.dimensions, curve.bevel_depth, curve.bevel_resolution = "3D", radius, 4 if self.fine else 1
+        curve.resolution_u = 16 if self.fine else 6
         spline = curve.splines.new("NURBS")
         spline.points.add(len(points) - 1)
         for p, at in zip(spline.points, points):
@@ -177,7 +182,7 @@ class Rover:
 
     def wheel(self, side):
         """Tire with a cut tread on a spoked rim."""
-        radius, half, around = 28.5, 14, 180
+        radius, half, around = 28.5, 14, 180 if self.fine else 120
         profile = [(-half, 19), (-half, 24.5), (-half + 1.6, 27.2), (-half + 3.6, 28.2)]
         profile += [(w, radius) for w in (-9, -6.2, -3.4, -1.0, 1.0, 3.4, 6.2, 9)]
         profile += [(half - 3.6, 28.2), (half - 1.6, 27.2), (half, 24.5), (half, 19)]
@@ -186,7 +191,7 @@ class Rover:
         for i in range(around):
             row = []
             for j, (w, r) in enumerate(profile):
-                shift = i + abs(w) * 0.55
+                shift = i * 180 / around + abs(w) * 0.55
                 if 3 <= j <= len(profile) - 4 and (shift % 9 < 1.6 or j in (7, 8)):
                     r -= 1.3
                 a = 2 * math.pi * i / around
@@ -304,7 +309,7 @@ class Rover:
         self.rod((-184, 0, 20), (-184, 0, 74), 4, "gray")
         ball = bpy.data.meshes.new("ball")
         bm = bmesh.new()
-        bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=20, radius=13)
+        bmesh.ops.create_uvsphere(bm, u_segments=32 if self.fine else 16, v_segments=20 if self.fine else 10, radius=13)
         for f in bm.faces:
             f.smooth = True
         bm.to_mesh(ball)
@@ -403,11 +408,13 @@ def ring(radius, x=0, sides=20):
     return [(x + radius * math.cos(a), radius * math.sin(a)) for a in arc(0, 2 * math.pi, sides)[:-1]]
 
 
-def build(at, heading, scale=0.01):
+def build(at, heading, scale=0.01, fine=True):
     """Put the rover on the floor at `at`, facing `heading` in radians."""
-    rover = Rover(scale)
+    rover = Rover(scale, fine)
     for side in (-1, 1):
+        rover.group = "right wheel" if side < 0 else "left wheel"
         rover.wheel(side)
+        rover.group = "body"
         rover.drive_motor(side)
     for part in ("brick", "frame", "skirt", "distance_sensor", "color_sensor", "claw", "cables"):
         getattr(rover, part)()
