@@ -30,7 +30,7 @@ export const HERO = {
 
 export const WORK = {
   title: 'Projects',
-  lede: 'Every picture here is the real program running, most of them on sample data. All seven were built with AI assistance, and each page has its credits.',
+  lede: 'Every screenshot here is the real program running, most of them on sample data. All seven were built with AI assistance, and each page has its credits.',
 }
 
 export const EMPLOYER = {

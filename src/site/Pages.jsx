@@ -4,31 +4,29 @@ import { Shot, external } from './Layout.jsx'
 export function ProjectPage({ project: p }) {
   const next = PROJECTS[(PROJECTS.indexOf(p) + 1) % PROJECTS.length]
   return (
-    <article className={`project c-${p.id}`}>
+    <article className="project">
       <header className="wrap project__head">
         <p className="back">
           <a href="/#work">All projects</a>
         </p>
         <h1>{p.name}</h1>
         <p className="project__summary">{p.summary}</p>
+        <p className="actions">
+          {p.links.map((l, i) => (
+            <a className={`button${i ? ' button--plain' : ''}`} href={l.href} key={l.href} {...external}>
+              {l.label}
+            </a>
+          ))}
+        </p>
       </header>
 
-      <figure className="project__hero">
-        <div className="mat">
-          <Shot shot={p.shot} sizes="(min-width: 1340px) 1240px, 94vw" eager />
-        </div>
-        <figcaption className="wrap">{p.shot.caption}</figcaption>
+      <figure className="wrap project__hero">
+        <Shot shot={p.shot} sizes="(min-width: 1340px) 1240px, 94vw" eager />
+        <figcaption>{p.shot.caption}</figcaption>
       </figure>
 
       <div className="wrap project__body">
         <aside aria-label="Project facts">
-          <p className="project__links">
-            {p.links.map((l, i) => (
-              <a className={`button${i ? ' button--plain' : ''}`} href={l.href} key={l.href} {...external}>
-                {l.label}
-              </a>
-            ))}
-          </p>
           <dl>
             <dt>What</dt>
             <dd>{p.kind}</dd>
@@ -41,6 +39,7 @@ export function ProjectPage({ project: p }) {
           </dl>
         </aside>
         <div className="prose">
+          <p className="prose__lead">{p.intro}</p>
           {p.sections.map((s, i) => (
             <section key={s.title}>
               <h2>{s.title}</h2>
@@ -73,7 +72,7 @@ export function ProjectPage({ project: p }) {
         </div>
       </div>
 
-      <nav className={`next c-${next.id}`} aria-label="Next project">
+      <nav className="next" aria-label="Next project">
         <a className="wrap" href={`/work/${next.id}/`}>
           <span className="muted">Next project</span>
           <span className="next__name">{next.name}</span>
@@ -111,11 +110,8 @@ export function LogsPage({ logs }) {
 export function NotFound() {
   return (
     <div className="wrap missing">
-      <h1>Nothing is patched into this port.</h1>
-      <p>That page does not exist, or it has moved.</p>
-      <pre className="terminal">{`h4ch1net#show interfaces gi4/0/4
-                               ^
-% Invalid input detected at '^' marker.`}</pre>
+      <h1>Page not found</h1>
+      <p className="project__summary">This page does not exist, or it has moved.</p>
       <p className="actions">
         <a className="button" href="/">
           Go home

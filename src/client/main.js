@@ -1,35 +1,6 @@
-// All the JavaScript the site ships. Pages work without it: this adds the light
-// switch, the copy button, and the live rack on the home page.
+// All the JavaScript the site ships. Every page works without it.
 import '../styles/base.css'
-import '../styles/rack.css'
 import '../styles/pages.css'
-
-const root = document.documentElement
-
-/* Light switch ------------------------------------------------------- */
-
-const lights = document.querySelector('[data-lights]')
-const dark = matchMedia('(prefers-color-scheme: dark)')
-const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : dark.matches)
-
-function showLights() {
-  lights.setAttribute('aria-pressed', String(!isDark()))
-  lights.title = isDark() ? 'Turn the lights on' : 'Turn the lights off'
-}
-
-lights.hidden = false
-lights.addEventListener('click', () => {
-  const next = isDark() ? 'light' : 'dark'
-  root.dataset.theme = next
-  try {
-    localStorage.setItem('theme', next)
-  } catch {
-    // Storage can be blocked. The switch still works for this page.
-  }
-  showLights()
-})
-dark.addEventListener('change', showLights)
-showLights()
 
 /* Copy button -------------------------------------------------------- */
 
@@ -48,10 +19,42 @@ for (const button of document.querySelectorAll('[data-copy]')) {
   })
 }
 
-/* Rack --------------------------------------------------------------- */
+/* Link lights -------------------------------------------------------- */
 
-const rack = document.querySelector('[data-rack-root]')
-if (rack) {
-  const data = JSON.parse(rack.querySelector('[data-rack-data]').textContent)
-  import('../rack/client.js').then(({ startRack }) => startRack(rack, data))
+// The hero photo has two more exposures, each with a third of the link lights
+// off. Showing one for a moment makes those lights blink, glow and all. It runs
+// for under five seconds, so it never needs a pause button.
+const hero = document.querySelector('[data-lights]')
+const calm = matchMedia('(prefers-reduced-motion: reduce)')
+const wide = matchMedia('(min-width: 800px)')
+
+if (hero && wide.matches && !calm.matches && !navigator.connection?.saveData) {
+  addEventListener('load', () => blink(hero), { once: true })
+}
+
+async function blink(hero) {
+  const photo = hero.querySelector('img')
+  const off = photo.currentSrc.match(/-(\d+)\.(\w+)$/)
+  if (!off) return
+  const frames = ['a', 'b'].map(group => {
+    const img = new Image()
+    img.src = `/render/hero-off-${group}-${off[1]}.${off[2]}`
+    img.alt = ''
+    img.className = 'hero__off'
+    return img
+  })
+  try {
+    await Promise.all(frames.map(img => img.decode()))
+  } catch {
+    return // The lights just stay on.
+  }
+  hero.append(...frames)
+  const end = performance.now() + 4600
+  const step = () => {
+    const done = performance.now() > end || calm.matches
+    const pick = done ? -1 : Math.floor(Math.random() * 3)
+    frames.forEach((img, i) => img.classList.toggle('is-on', i === pick))
+    if (!done) setTimeout(step, 60 + Math.random() * 170)
+  }
+  step()
 }

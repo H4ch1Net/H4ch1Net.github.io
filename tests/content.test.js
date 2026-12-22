@@ -1,7 +1,7 @@
 // The rules in AGENTS.md that a machine can check.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { MORE_PROJECTS, PROJECTS } from '../src/content/projects.js'
 import * as site from '../src/content/site.js'
 
@@ -33,16 +33,12 @@ test('private repos have no link', () => {
   for (const p of MORE_PROJECTS) if (/private/i.test(p.note ?? '')) assert.equal(p.href, undefined, p.name)
 })
 
-test('projects have their own port, id, color, pictures and card', () => {
-  const css = readFileSync('src/styles/base.css', 'utf8')
+test('projects have their own id, pictures, card, credit and source', () => {
   assert.equal(new Set(PROJECTS.map(p => p.id)).size, PROJECTS.length)
-  assert.equal(new Set(PROJECTS.map(p => p.port)).size, PROJECTS.length)
   for (const p of PROJECTS) {
-    assert.ok(p.port >= 1 && p.port <= 23, `${p.id}: port 24 belongs to the spare cable`)
-    assert.ok(css.includes(`.c-${p.id} {`), `${p.id} needs a color in base.css`)
     assert.ok(existsSync(`public/cards/${p.id}.jpg`), `${p.id} needs a card: run scripts/make-images.js`)
     assert.ok(p.credit && p.links.some(l => /source/i.test(l.label)), `${p.id}: credit and source`)
-    for (const shot of [p.shot, p.extraShot].filter(Boolean)) {
+    for (const shot of [p.shot, p.thumb, p.extraShot].filter(Boolean)) {
       assert.ok(shot.alt.length > 40, `${shot.src} needs a real description`)
       for (const w of [800, 1600]) assert.ok(existsSync(`public/work/${shot.src}-${w}.webp`), `${shot.src}-${w}`)
     }

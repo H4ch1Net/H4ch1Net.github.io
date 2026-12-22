@@ -4,12 +4,11 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { PROJECTS } from '../content/projects.js'
 import { META, PROFILE, SITE } from '../content/site.js'
 import { loadLogs } from '../lib/logs.js'
-import { Document, THEME_SCRIPT } from './Layout.jsx'
+import { Document } from './Layout.jsx'
 import { Home } from './Home.jsx'
 import { LogsPage, NotFound, ProjectPage } from './Pages.jsx'
-import { rackData } from './rackData.js'
 
-export { SITE, THEME_SCRIPT }
+export { SITE }
 
 const files = import.meta.glob('/src/content/logs/*.md', { eager: true, query: '?raw', import: 'default' })
 
@@ -24,7 +23,7 @@ const person = {
   knowsAbout: ['Software engineering', 'Computer networking', 'Network security', 'Python'],
 }
 
-export function routes(context) {
+export function routes() {
   const logs = loadLogs(files)
   const pages = [
     {
@@ -32,7 +31,7 @@ export function routes(context) {
       title: META.title,
       description: META.description,
       jsonLd: person,
-      body: <Home rack={rackData(context)} logs={logs} />,
+      body: <Home logs={logs} />,
     },
     ...PROJECTS.map(p => ({
       path: `/work/${p.id}/`,

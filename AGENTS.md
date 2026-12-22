@@ -5,9 +5,11 @@
   language (`renderToStaticMarkup`). No React code reaches the browser.
 - Vite 8 for the dev server and bundling, with one local plugin (`scripts/static-pages.js`).
 - Zero runtime dependencies. Browser code is hand-written JavaScript modules.
-- Plain CSS. No Tailwind, no component library, no animation or 3D library.
-- Self-hosted fonts in `public/fonts/` (Barlow, Barlow Semi Condensed, JetBrains Mono; Latin
-  subsets, SIL OFL). No third-party requests of any kind: the content policy blocks them.
+- Plain CSS. No Tailwind, no component library, no animation or 3D library in the browser.
+- Self-hosted fonts in `public/fonts/` (Geist, JetBrains Mono; Latin subsets, SIL OFL). No
+  third-party requests of any kind: the content policy blocks them.
+- The hero and contact photos are rendered in Blender from `art/switch.py`. The files are committed,
+  so the build never needs Blender.
 - Deployed to GitHub Pages at h4ch1.net by `.github/workflows/deploy.yml` on push to `main`.
 
 ## Commands
@@ -16,14 +18,17 @@ npm run dev      # dev server on localhost:5173
 npm test         # unit tests (node --test)
 npm run check    # tests + build + check of the built pages; must pass before committing
 ```
-Also look at the change at a desktop width and at about 390px, in light and dark, and once with
-reduced motion on.
+Also look at the change at a desktop width and at about 390px.
 
 ## File structure
 ```
+art/
+  switch.py         the Blender scene: a 48-port switch, its cables, lights and cameras
+  develop.py        turns the renders into public/render/
 public/
   fonts/            woff2 files + OFL.txt
-  work/             project captures, <name>-1600.webp and <name>-800.webp
+  render/           the photos made by art/, AVIF with a WebP fallback
+  work/             project captures at 1600 and 800 pixels wide; `-card` ones are closer crops
   cards/            1200x630 link-preview images, one per page
 src/
   content/
@@ -31,16 +36,10 @@ src/
     projects.js     the seven featured projects and the shorter "Also built" list
     logs/*.md       log entries
   site/             JSX templates: Layout, Home, Pages (project, logs, 404), render (routes)
-  rack/
-    switch.js       port state, link events, syslog lines (no DOM)
-    ios.js          the console's commands and parser (no DOM)
-    rope.js         cable physics (no DOM)
-    markup.js       draws the rack as an SVG string; used by the build and by the browser
-    client.js       dragging, keyboard, animation loop, console input
-  client/main.js    browser entry: CSS imports, light switch, copy button, loads the rack
-  styles/           base.css (tokens, shared), rack.css (hero), pages.css (everything else)
+  client/main.js    all the browser code: CSS imports, copy button, blinking link lights
+  styles/           base.css (tokens, shared pieces), pages.css (everything else)
   Reflection.jsx/css  an unrelated coursework page, not part of the site or the build
-scripts/            static-pages.js, check-dist.js, make-images.js
+scripts/            static-pages.js, check-dist.js, make-shots.py, make-images.js
 tests/              node --test files
 ```
 
@@ -51,10 +50,11 @@ All page copy lives in `src/content/`. Editing it never needs a change to a temp
 `_` are skipped. The Logs page and its links only exist when there is at least one entry.
 
 **Adding a project:**
-1. Add an entry to `PROJECTS` in `projects.js` with a free switch port from 1 to 23.
-2. Capture the real program at 1600x1000 and save it as WebP at 1600 and 800 pixels wide in
-   `public/work/`. Use sample or simulated data and check that nothing personal is visible.
-3. Give it a cable color in `src/styles/base.css` (`.c-<id>`).
+1. Add an entry to `PROJECTS` in `projects.js`.
+2. Capture the real program at double pixel density, in its dark theme. Use sample or simulated data
+   and check that nothing personal is visible.
+3. Add two lines to `scripts/make-shots.py`: the whole screen at 16:10, and a 5:3 `-card` crop of the
+   part worth reading at half size. Then run it.
 4. Run `npx -y -p playwright node scripts/make-images.js` to draw its link-preview card.
 5. Run `npm run check`. The tests fail if any of these is missing.
 
@@ -65,7 +65,7 @@ the `CONTACT.resume` line in `Home.jsx` into a link to `/resume.pdf`.
 - Accuracy: every claim must match the résumé or a public repo. No embellishment, no false precision,
   and no authorship claims about the site itself. Projects say when they were AI-assisted, when they
   were team work, and what they are based on.
-- Pictures are captures of the real programs. Do not replace them with mockups.
+- Project pictures are captures of the real programs. Do not replace them with mockups.
 - No em dashes in visible text (tested).
 - Never commit `job-hunter`'s `criteria.yaml` or any file containing personal pay floor / scoring
   weights to this repo, public or not.
@@ -95,28 +95,34 @@ the `CONTACT.resume` line in `Home.jsx` into a link to `/resume.pdf`.
 - Bilingual: English and Spanish
 
 ## Design system
-The look comes from a wiring closet: painted wall, dark equipment, label-maker tape, and patch
-cables. Each project owns one cable color, and that color follows it from the rack to its card, its
-page and its link preview.
+Dark, precise and quiet. Photographs of real-looking hardware set the scene, captures of the real
+programs do the talking, and the type stays out of the way.
 
-- Colors are tokens at the top of `base.css`, each written once with `light-dark()`. The page follows
-  the system setting; the Lights switch in the header overrides it by setting `data-theme`.
-- Color belongs to the cables, the mats behind captures, and link lights. Text and buttons stay in
-  the ink colors. Green means "link is up" and nothing else.
-- Type: Barlow for text, Barlow Semi Condensed 600 for headings and labels, JetBrains Mono only for
-  terminal text.
-- Corners are 4px. Structure comes from rules and space, not from boxes or shadows.
-- Text must pass WCAG AA in both themes. Status is never shown by color alone.
+- Dark only. Colors are tokens at the top of `base.css`: ground #0a0a0a, raised #121313, ink #f0f1f0,
+  body #b9bcbb, muted #8d9190, hairlines #232525.
+- The accent is #00e38c. It means something is live or passed: link lights, focus, the top tier, the
+  "after" bar. Never use it for headings, buttons or decoration.
+- Type: Geist, weight 500 for headings with tight tracking, 400 for text. JetBrains Mono only for
+  terminal text. Sentence case everywhere; no uppercase labels.
+- Structure comes from hairlines and space. Captures get a 1px border and a 10px radius, never a
+  colored frame, a tilt or a fake browser window.
+- No drawn illustrations, mascots, novelty controls or jokes in the interface.
+- Text must pass WCAG AA. Status is never shown by color alone.
+
+## Photos
+```bash
+pip install bpy==5.3.1 pillow
+python art/switch.py renders/ hero --scale 0.4   # quick look
+python art/switch.py renders/                    # all five, about 15 minutes on 4 cores
+python art/develop.py renders/
+```
+Frame new views so the place where text goes is plain metal, then darken it with a gradient in CSS.
 
 ## Coding rules
 - Templates are JSX: use `className`, no inline `style={{}}` (the content policy blocks it).
-- Anything the rack knows how to do should live in `switch.js` or `ios.js` and have a test.
-- `markup.js` must give the same picture in the build and the browser, so the page does not jump when
-  the script loads. It ships two sizes in the HTML; CSS shows the one that fits.
-- Every animation stops when nothing is moving or the rack is off screen, and respects
-  `prefers-reduced-motion`.
+- Motion is small and short. The link lights blink for under five seconds after the page loads, and
+  not at all with `prefers-reduced-motion`, on phones or with data saver on.
 - Pages must work without JavaScript. Controls that need it start `hidden`.
 - Default to zero new dependencies. Prefer a small hand-written function over a library.
-- The inline theme script in `Layout.jsx` is the only inline script the policy allows; its hash is
-  computed during the build.
+- No inline scripts. The content policy blocks them.
 - Formatting: Prettier with no semicolons, single quotes, 120 columns.

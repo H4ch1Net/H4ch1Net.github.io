@@ -17,15 +17,12 @@ import {
   TOOLBOX,
   WORK,
 } from '../content/site.js'
-import { rackSvg } from '../rack/markup.js'
-import { createSession, prompt, run } from '../rack/ios.js'
-import { Switch } from '../rack/switch.js'
-import { Shot, external } from './Layout.jsx'
+import { Photo, Shot, external } from './Layout.jsx'
 
-export function Home({ rack, logs }) {
+export function Home({ logs }) {
   return (
     <>
-      <Hero rack={rack} />
+      <Hero />
       <Work />
       <Experience />
       <Results />
@@ -38,89 +35,30 @@ export function Home({ rack, logs }) {
 
 /* Hero --------------------------------------------------------------- */
 
-const COMMANDS = ['show interfaces status', 'show version', 'show inventory', 'show cdp neighbors', '?']
-
-function Hero({ rack }) {
-  const sw = new Switch([...rack.cables, { ...rack.spare, loop: true }])
-  const session = createSession(sw, rack.info)
-  const first = `${prompt(session)}show interfaces status`
-  const table = run(session, 'show interfaces status', 80).lines
-  const picture = `${rackSvg(1240, rack.cables, rack.spare).replace('rack-svg', 'rack-svg rack-svg--wide')}${rackSvg(358, rack.cables, rack.spare).replace('rack-svg', 'rack-svg rack-svg--narrow')}`
-
+function Hero() {
   return (
-    <section className="hero" aria-labelledby="title" data-rack-root>
-      <div className="wrap hero__head">
+    <section className="hero" aria-labelledby="title" data-lights>
+      <Photo name="hero" widths={[1200, 1800, 2400]} phone={[780, 1170]} width="2400" height="1350" eager />
+      <div className="wrap hero__text">
         <h1 id="title">{HERO.title}</h1>
-        <div className="hero__intro">
-          <p>{HERO.lede}</p>
-          <p>
-            <strong>{HERO.seeking}</strong>
-          </p>
-          <p className="actions">
-            <a className="button" href={`mailto:${PROFILE.email}`}>
-              Email me
-            </a>
-            <a className="button button--plain" href="#work">
-              See the projects
-            </a>
-          </p>
-        </div>
+        <p className="hero__lede">{HERO.lede}</p>
+        <p className="hero__lede">
+          <strong>{HERO.seeking}</strong>
+        </p>
+        <p className="actions">
+          <a className="button" href={`mailto:${PROFILE.email}`}>
+            Email me
+          </a>
+          <a className="button button--plain" href="#work">
+            See the projects
+          </a>
+        </p>
       </div>
-
-      <div className="closet">
-        <div className="wrap">
-          <div className="rack" data-rack dangerouslySetInnerHTML={{ __html: picture }} />
-          <p className="caption" data-caption role="status">
-            Each cable is a project. Pull one out, or follow a label to read about it.
-          </p>
-        </div>
-      </div>
-
-      <div className="wrap">
-        <div className="console">
-          <div className="console__screen">
-            <div className="console__out" data-output role="log" aria-label="Switch console output" tabIndex={0}>
-              <pre>{[first, ...table].join('\n')}</pre>
-            </div>
-            <form className="console__in" data-console>
-              <label htmlFor="command" data-prompt>
-                {prompt(session)}
-              </label>
-              <input
-                id="command"
-                name="command"
-                type="text"
-                autoComplete="off"
-                autoCapitalize="off"
-                autoCorrect="off"
-                spellCheck={false}
-                aria-describedby="console-help"
-              />
-            </form>
-          </div>
-          <div className="console__chips" data-commands>
-            <p id="console-help">This is a working console. Type a command, or try one of these.</p>
-            {COMMANDS.map(c => (
-              <button type="button" key={c} aria-label={c === '?' ? 'List all commands' : undefined}>
-                {c}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-      <script
-        type="application/json"
-        data-rack-data=""
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(rack).replace(/</g, '\\u003c') }}
-      />
     </section>
   )
 }
 
 /* Work --------------------------------------------------------------- */
-
-// Wide cards take the full width; the rest sit in pairs.
-const WIDE = new Set(['sentryd', 'argus', 'bagley'])
 
 function Work() {
   return (
@@ -132,7 +70,7 @@ function Work() {
         </header>
         <div className="cards">
           {PROJECTS.map((p, i) => (
-            <Card key={p.id} project={p} wide={WIDE.has(p.id)} flip={p.id === 'argus'} eager={i === 0} />
+            <Card key={p.id} project={p} wide={i === 0} />
           ))}
         </div>
 
@@ -165,38 +103,38 @@ function Work() {
   )
 }
 
-function Card({ project: p, wide, flip }) {
+function Card({ project: p, wide }) {
   const live = p.links.find(l => /live/i.test(l.label))
+  const source = p.links.find(l => /source/i.test(l.label))
   return (
-    <article className={`card c-${p.id}${wide ? ' card--wide' : ''}${flip ? ' card--flip' : ''}`}>
-      <div className="mat">
-        <Shot shot={p.shot} sizes={wide ? '(min-width: 900px) 62vw, 92vw' : '(min-width: 900px) 46vw, 92vw'} />
-      </div>
+    <article className={`card${wide ? ' card--wide' : ''}`}>
+      <Shot
+        shot={p.thumb}
+        height={wide ? 667 : 960}
+        sizes={wide ? '(min-width: 1340px) 1240px, 94vw' : '(min-width: 1340px) 604px, (min-width: 760px) 46vw, 94vw'}
+      />
       <div className="card__text">
-        <h3>
-          <a href={`/work/${p.id}/`}>{p.name}</a>
-        </h3>
-        <p className="muted">
-          {p.kind}, {p.year}
-        </p>
-        <p>{p.card}</p>
-        <p className="card__links">
-          <span className="card__more" aria-hidden="true">
-            Read more
-          </span>
-          {live && (
-            <a href={live.href} {...external}>
-              {live.label}
+        <div>
+          <h3>
+            <a href={`/work/${p.id}/`}>{p.name}</a>
+          </h3>
+          <p className="muted">
+            {p.kind}, {p.year}
+          </p>
+        </div>
+        <div>
+          <p>{p.summary}</p>
+          <p className="links">
+            {live && (
+              <a href={live.href} {...external} aria-label={`Open ${p.name}, live app`}>
+                Live app
+              </a>
+            )}
+            <a href={source.href} {...external} aria-label={`${p.name} source on GitHub`}>
+              Source
             </a>
-          )}
-          <a
-            href={p.links.find(l => /source/i.test(l.label)).href}
-            {...external}
-            aria-label={`${p.name} source on GitHub`}
-          >
-            Source
-          </a>
-        </p>
+          </p>
+        </div>
       </div>
     </article>
   )
@@ -206,7 +144,7 @@ function Card({ project: p, wide, flip }) {
 
 function Experience() {
   return (
-    <section id="experience" className="section section--tint" aria-labelledby="xp-title">
+    <section id="experience" className="section" aria-labelledby="xp-title">
       <div className="wrap">
         <header className="section__head">
           <h2 id="xp-title">Experience</h2>
@@ -262,24 +200,18 @@ function Experience() {
 }
 
 function Imaging() {
-  const row = (r, cls) => (
-    <div className={`pcs ${cls}`}>
-      <div className="pcs__row" aria-hidden="true">
-        {Array.from({ length: r.count }, (_, i) => (
-          <svg viewBox="0 0 26 24" key={i}>
-            <rect x="1" y="1" width="24" height="16" rx="1.5" />
-            <path d="M10 17h6l1 5H9z" />
-          </svg>
-        ))}
-      </div>
-      <p>{r.label}</p>
-    </div>
-  )
+  const most = IMAGING.after.count
   return (
     <figure className="imaging">
       <figcaption>{IMAGING.title}</figcaption>
-      {row(IMAGING.before, 'pcs--before')}
-      {row(IMAGING.after, 'pcs--after')}
+      {[IMAGING.before, IMAGING.after].map(r => (
+        <div className="imaging__row" key={r.label}>
+          <svg viewBox={`0 0 ${most} 1`} preserveAspectRatio="none" aria-hidden="true">
+            <rect width={r.count} height="1" />
+          </svg>
+          <p>{r.label}</p>
+        </div>
+      ))}
     </figure>
   )
 }
@@ -392,7 +324,7 @@ function Row({ name, detail, verify }) {
 
 function Toolbox() {
   return (
-    <section className="section section--tint" aria-labelledby="tools-title">
+    <section className="section" aria-labelledby="tools-title">
       <div className="wrap">
         <header className="section__head">
           <h2 id="tools-title">Tools I use</h2>
@@ -435,8 +367,9 @@ function LogsTeaser({ logs }) {
 
 function Contact() {
   return (
-    <section id="contact" className="section contact" aria-labelledby="contact-title">
-      <div className="wrap contact__in">
+    <section id="contact" className="contact" aria-labelledby="contact-title">
+      <Photo name="close" widths={[1200, 1800, 2400]} width="2400" height="1100" />
+      <div className="wrap contact__text">
         <h2 id="contact-title">{CONTACT.title}</h2>
         <div>
           <p>{CONTACT.lede}</p>
@@ -446,7 +379,7 @@ function Contact() {
               Copy
             </button>
           </p>
-          <p className="contact__links">
+          <p className="links">
             <a href={PROFILE.github} {...external}>
               GitHub
             </a>

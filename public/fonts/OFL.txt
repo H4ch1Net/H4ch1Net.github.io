@@ -1,6 +1,6 @@
 Fonts in this folder are licensed under the SIL Open Font License 1.1.
 
-barlow-400.woff2, barlow-600.woff2, barlow-semi-condensed-600.woff2: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow). Latin subsets.
+geist-latin-var.woff2: Geist (c) 2023 Vercel, in collaboration with basement.studio. Latin subset of Geist-Variable.
 jetbrains-mono-latin-var.woff2: JetBrains Mono v2.304 (c) 2020 The JetBrains Mono Project Authors. Subset of JetBrainsMono[wght]: Latin, Greek lowercase, arrows, light box drawing, a few symbols.
 
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007

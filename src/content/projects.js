@@ -1,12 +1,11 @@
-// The featured projects. Each one is a cable in the hero, a card on the home
-// page, and a page at /work/<id>/. Every claim here is checked against the
-// project's own repo; if you change one, check it there first.
+// The featured projects. Each one is a card on the home page and a page at
+// /work/<id>/. Every claim here is checked against the project's own repo; if
+// you change one, check it there first.
 //
-//   port    switch port the cable is patched into in the hero
-//   type    main language (shown by `show interfaces status`)
-//   vlan    a made-up VLAN per subject: 10 security, 20 networks, 30 space,
-//           40 learning, 50 home, 60 assistants
-//   shot    capture in public/work/, made from the real app (see AGENTS.md)
+//   summary  one sentence: the home page card and the top of the project page
+//   intro    the opening paragraph of the project page
+//   shot     full capture in public/work/, made from the real app
+//   thumb    a closer crop of it for the home page (see scripts/make-shots.py)
 
 export const PROJECTS = [
   {
@@ -14,15 +13,17 @@ export const PROJECTS = [
     name: 'sentryd',
     kind: 'Network anomaly detector',
     year: '2026',
-    port: 2,
-    vlan: 10,
-    type: 'Python',
     summary:
       'Reads network traffic, flags attacks with rules you can check, and shows the evidence behind every alert.',
-    card: 'Replay a capture or listen live. Six rules look for port scans, ARP spoofing, command-and-control beacons, traffic spikes, known-bad ports and your own YAML signatures. Every alert comes with a confidence score and the numbers that set it off.',
+    intro:
+      'Replay a capture or listen live. Six rules look for port scans, ARP spoofing, command-and-control beacons, traffic spikes, known-bad ports and your own YAML signatures. Every alert comes with a confidence score and the numbers that set it off.',
     stack: ['Python', 'FastAPI', 'SQLite', 'scapy', 'Docker', 'pytest'],
     links: [{ label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/sentryd' }],
     credit: 'Personal project, built with AI assistance.',
+    thumb: {
+      src: 'sentryd-card',
+      alt: 'A sentryd case: a risk gauge at 77 out of 100, the factors behind the score, and a summary of the capture.',
+    },
     shot: {
       src: 'sentryd',
       alt: 'The sentryd web console on a case called portscan.pcap: a risk score of 77 out of 100 with the factors behind it, and the attack broken into two stages, reconnaissance and suspicious service access.',
@@ -65,20 +66,21 @@ $ sentryd alerts show 2
   {
     id: 'lunar-navigator',
     name: 'Lunar Landing Site Navigator',
-    short: 'lunar-nav',
     kind: 'NASA Space Apps Challenge 2026',
     year: 'Nov 2026',
-    port: 6,
-    vlan: 30,
-    type: 'TypeScript',
     summary: 'Compares lunar south pole landing sites by when they can see the Sun and Earth over the real terrain.',
-    card: 'At the lunar south pole, a few days or a few kilometers decide whether a lander has power and a line home. This draws the Sun and Earth against the real horizon for any site and date, using NASA terrain and ephemeris data.',
+    intro:
+      'At the lunar south pole, a few days or a few kilometers decide whether a lander has power and a line home. This draws the Sun and Earth against the real horizon for any site and date, using NASA terrain and ephemeris data.',
     stack: ['TypeScript', 'React', 'Python', 'NAIF SPICE', 'NumPy'],
     links: [
       { label: 'Open the live app', href: 'https://shackleton-ridge.netlify.app' },
       { label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/lunar-landing-site-navigator' },
     ],
     credit: 'Built in a weekend by team Shackleton Ridge, with AI assistance. Not an official NASA product.',
+    thumb: {
+      src: 'lunar-navigator-card',
+      alt: 'The Sun and Earth plotted above a jagged lunar horizon, over a timeline of sunlight and Earth visibility.',
+    },
     shot: {
       src: 'lunar-navigator',
       alt: 'The navigator at Connecting Ridge: the Sun two degrees and the Earth almost eight degrees above a jagged terrain horizon, with a timeline of sunlight and Earth visibility below.',
@@ -117,18 +119,20 @@ $ sentryd alerts show 2
     name: 'Recurse',
     kind: 'Learning app with spaced repetition',
     year: '2026',
-    port: 12,
-    vlan: 40,
-    type: 'JavaScript',
     summary:
       'A study app that brings each topic back right before you forget it, with a simulated Cisco console built in.',
-    card: 'Short lessons, then the thing itself: type the command, write the function, configure the router. A scheduler tracks every card, lab and challenge and brings it back before it fades. Runs in the browser, with no account.',
+    intro:
+      'Short lessons, then the thing itself: type the command, write the function, configure the router. A scheduler tracks every card, lab and challenge and brings it back before it fades. Runs in the browser, with no account.',
     stack: ['React', 'Vite', 'FSRS', 'Pyodide', 'PWA'],
     links: [
       { label: 'Open the live app', href: 'https://recurse-2ndl.netlify.app' },
       { label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/Recurse' },
     ],
     credit: 'Personal project, built with AI assistance.',
+    thumb: {
+      src: 'recurse-card',
+      alt: 'A Recurse lab with a simulated Cisco console on the left and passed checks on the right.',
+    },
     shot: {
       src: 'recurse',
       alt: 'A Recurse lab: a Cisco IOS console showing the output of show vlan brief next to a task list, with four of five live checks passed.',
@@ -165,25 +169,28 @@ $ sentryd alerts show 2
     name: 'Argus',
     kind: 'Live globe of public data feeds',
     year: '2026',
-    port: 14,
-    vlan: 10,
-    type: 'JavaScript',
     summary:
       'Plots aircraft, ships, satellites, earthquakes and internet telemetry on one globe, in a browser or a terminal.',
-    card: 'One engine, several front ends: a 3D globe on a desktop or phone, and a full map drawn in braille characters for a terminal over SSH. API keys stay in a proxy, so the browser never sees them.',
+    intro:
+      'One engine, several front ends: a 3D globe on a desktop or phone, and a full map drawn in braille characters for a terminal over SSH. API keys stay in a proxy, so the browser never sees them.',
     stack: ['JavaScript', 'CesiumJS', 'Node.js', 'WebSocket', 'OAuth2'],
     links: [{ label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/argus' }],
     credit:
       'Personal research project, built with AI assistance on top of the open-source gods-eye-view by Bilawal Sidhu (MIT).',
-    shot: {
-      src: 'argus',
-      alt: 'The Argus terminal version: a world map drawn in braille dots with aircraft, earthquakes and city names, and a list of data layers on the right.',
-      caption: 'The terminal version on its built-in demo data. No GPU needed.',
+    thumb: {
+      src: 'argus-card',
+      alt: 'The Argus globe showing the Americas with numbered aircraft around it.',
     },
-    extraShot: {
+    shot: {
       src: 'argus-globe',
       alt: 'The Argus globe in a browser: North and South America with numbered aircraft, a layer list on the left and a contact list on the right.',
-      caption: 'The same engine in a browser, also on demo data.',
+      caption: 'In a browser, on the built-in demo data.',
+    },
+    extraShot: {
+      src: 'argus',
+      height: 898,
+      alt: 'The Argus terminal version: a world map drawn in braille dots with aircraft, earthquakes and city names, and a list of data layers on the right.',
+      caption: 'The same engine in a terminal, also on demo data. No GPU needed.',
     },
     sections: [
       {
@@ -207,14 +214,16 @@ $ sentryd alerts show 2
     name: 'switch-vis',
     kind: 'Switch front-panel visualizer',
     year: '2026',
-    port: 18,
-    vlan: 20,
-    type: 'Python',
     summary: 'Point it at a network switch and see every port the way the switch sees it.',
-    card: 'Reads a real switch over SNMP, SSH or a serial cable and lights up its front panel: link, VLAN, speed, PoE, err-disabled. Made for standing in a wiring closet and asking which of these 48 jacks is the one.',
+    intro:
+      'Reads a real switch over SNMP, SSH or a serial cable and lights up its front panel: link, VLAN, speed, PoE, err-disabled. Made for standing in a wiring closet and asking which of these 48 jacks is the one.',
     stack: ['Python', 'SNMP', 'SSH', 'Serial', 'Cisco IOS'],
     links: [{ label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/switch-vis-v2' }],
     credit: 'Personal project, built with AI assistance.',
+    thumb: {
+      src: 'switch-vis-card',
+      alt: 'Two switches drawn as rows of numbered ports, colored green, red, amber or dark by status.',
+    },
     shot: {
       src: 'switch-vis',
       alt: 'The switch-vis browser dashboard: a room with four switches, each drawn as rows of numbered ports colored green, red, amber or dark by status.',
@@ -232,7 +241,6 @@ $ sentryd alerts show 2
         title: 'Made for the rack',
         body: [
           'Search for a label, an address or a VLAN, and the matching port is spotlighted with its physical location, such as "top row, bank 3, position 2", so you can put a finger on the right jack.',
-          "The rack on this site's home page is a toy version of the same idea.",
         ],
         facts: [
           ['Catalog', 'More than 100 switch models from Cisco, Aruba, Juniper, Ubiquiti and Netgear'],
@@ -247,18 +255,20 @@ $ sentryd alerts show 2
     name: 'KS Light',
     kind: 'Bluetooth light control',
     year: '2025 - 2026',
-    port: 22,
-    vlan: 50,
-    type: 'Dart',
     summary:
       'Replaces the vendor app for KS Bluetooth lamps: an Android app, and a hub that shares them with the rest of the house.',
-    card: "Speaks the lamp's Bluetooth protocol directly, with no cloud and no account. Use the Android app on its own, or run the hub to share one lamp between a browser, Home Assistant and a Stream Deck.",
+    intro:
+      "Speaks the lamp's Bluetooth protocol directly, with no cloud and no account. Use the Android app on its own, or run the hub to share one lamp between a browser, Home Assistant and a Stream Deck.",
     stack: ['Flutter', 'Kotlin', 'Python', 'Bluetooth LE', 'MQTT'],
     links: [
       { label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/ks-led-controller' },
       { label: 'Android download', href: 'https://github.com/H4ch1Net/ks-led-controller/releases' },
     ],
     credit: 'Personal project, built with AI assistance.',
+    thumb: {
+      src: 'ks-light-card',
+      alt: 'Three lamp controls glowing orange, purple and blue, each with brightness and color settings.',
+    },
     shot: {
       src: 'ks-light',
       alt: 'The KS Light hub dashboard: three lamps glowing orange, purple and blue, each with power, brightness and color controls.',
@@ -285,15 +295,17 @@ $ sentryd alerts show 2
     name: 'Bagley',
     kind: 'Local-first AI assistant',
     year: '2024 - present',
-    port: 23,
-    vlan: 60,
-    type: 'Python',
     summary:
       'A personal assistant that runs a language model on your own computer and asks before it changes anything.',
-    card: 'Searches the web, works with your files, runs scheduled tasks and remembers what you tell it, using a model on your own machine. Anything that changes something waits for your approval, and every file edit can be undone.',
+    intro:
+      'Searches the web, works with your files, runs scheduled tasks and remembers what you tell it, using a model on your own machine. Anything that changes something waits for your approval, and every file edit can be undone.',
     stack: ['Python', 'FastAPI', 'WebSocket', 'SQLite', 'Ollama', 'MCP'],
     links: [{ label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/bagley-assistant' }],
     credit: 'Personal project, built with AI assistance.',
+    thumb: {
+      src: 'bagley-card',
+      alt: 'Bagley asking for permission before it writes a file, with Deny, Always allow and Allow buttons.',
+    },
     shot: {
       src: 'bagley',
       alt: 'Bagley asking for permission before writing a file: the chat shows the file path and contents with Deny, Always allow and Allow buttons.',

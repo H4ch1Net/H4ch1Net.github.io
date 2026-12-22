@@ -1,17 +1,16 @@
 // Vite plugin that renders every page to plain HTML. In dev it renders on each
 // request; in a build it writes the files into dist/ after the client bundle.
 import { execSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { createServer } from 'vite'
 
 const RENDER = '/src/site/render.jsx'
 const ENTRY = 'src/client/main.js'
-const STYLES = ['base', 'rack', 'pages'].map(n => `/src/styles/${n}.css`)
+const STYLES = ['base', 'pages'].map(n => `/src/styles/${n}.css`)
 
 // Short commit hash and date for the footer.
-function buildInfo(now) {
+function buildInfo() {
   let sha = process.env.GITHUB_SHA?.slice(0, 7)
   try {
     sha ??= execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
@@ -20,29 +19,21 @@ function buildInfo(now) {
   } catch {
     // Not a git checkout.
   }
-  return { sha: sha ?? 'local', date: now.toISOString().slice(0, 10) }
+  return { sha: sha ?? 'local', date: new Date().toISOString().slice(0, 10) }
 }
 
-// GitHub Pages cannot send headers, so the policy goes in a meta tag. The only
-// inline script allowed to run is the one that sets the theme.
-function policy(inline) {
-  const hash = createHash('sha256').update(inline).digest('base64')
-  return [
-    "default-src 'none'",
-    `script-src 'self' 'sha256-${hash}'`,
-    "style-src 'self'",
-    "img-src 'self'",
-    "font-src 'self'",
-    "connect-src 'self'",
-    "form-action 'self'",
-    "base-uri 'none'",
-  ].join('; ')
-}
-
-const context = () => {
-  const now = new Date()
-  return { now, build: buildInfo(now) }
-}
+// GitHub Pages cannot send headers, so the policy goes in a meta tag. Nothing
+// inline is allowed to run.
+const POLICY = [
+  "default-src 'none'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self'",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "form-action 'self'",
+  "base-uri 'none'",
+].join('; ')
 
 export function staticPages() {
   let config
@@ -60,10 +51,9 @@ export function staticPages() {
           if (!path.endsWith('/') && path !== '/404.html') return next()
           try {
             const { routes, render } = await server.ssrLoadModule(RENDER)
-            const ctx = context()
-            const pages = routes(ctx)
+            const pages = routes()
             const page = pages.find(p => p.path === path) ?? pages.find(p => p.path === '/404.html')
-            const html = render(page, { assets: { js: `/${ENTRY}`, css: STYLES }, build: ctx.build })
+            const html = render(page, { assets: { js: `/${ENTRY}`, css: STYLES }, build: buildInfo() })
             res.statusCode = page.path === '/404.html' ? 404 : 200
             res.setHeader('Content-Type', 'text/html')
             res.end(await server.transformIndexHtml(path, html))
@@ -91,18 +81,18 @@ export function staticPages() {
         optimizeDeps: { noDiscovery: true },
       })
       try {
-        const { SITE, THEME_SCRIPT, render, routes } = await server.ssrLoadModule(RENDER)
-        const ctx = context()
+        const { SITE, render, routes } = await server.ssrLoadModule(RENDER)
+        const build = buildInfo()
         const assets = {
           js: `/${entry.file}`,
           css: entry.css.map(f => `/${f}`),
-          csp: policy(THEME_SCRIPT),
+          csp: POLICY,
         }
-        const pages = routes(ctx)
+        const pages = routes()
         for (const page of pages) {
           const file = join(out, page.path.endsWith('/') ? `${page.path}index.html` : page.path)
           await mkdir(dirname(file), { recursive: true })
-          await writeFile(file, render(page, { assets, build: ctx.build }))
+          await writeFile(file, render(page, { assets, build }))
         }
         const urls = pages.filter(p => !p.noindex).map(p => `  <url><loc>${SITE}${p.path}</loc></url>`)
         await writeFile(

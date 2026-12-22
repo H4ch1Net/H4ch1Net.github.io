@@ -1,6 +1,5 @@
 // Checks the built pages in dist/: links, images, metadata, headings, the
 // content policy, and a few rules from AGENTS.md. Run with `npm run check`.
-import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -27,14 +26,14 @@ for (const [path, html] of pages) {
   if (!description || unescape(description).length > 200) bad('description is missing or longer than 200 characters')
   if (/[\u2013\u2014]/.test(body)) bad('has an em or en dash in its text')
   if (/\sstyle="/.test(html)) bad('has an inline style')
-  if (/<img(?![^>]*\salt="[^"]+")/.test(html)) bad('has an image without alt text')
+  // Only the renders are decoration. Every other image needs a description.
+  for (const [img] of html.matchAll(/<img\b[^>]*>/g))
+    if (!/\salt="[^"]+"/.test(img) && !/\salt=""/.test(img.includes('src="/render/') ? img : ''))
+      bad('has an image without alt text')
 
-  // The policy must allow the inline theme script, and nothing else inline.
-  const csp = unescape(html.match(/Content-Security-Policy" content="([^"]*)"/)?.[1] ?? '')
-  for (const script of all(html, /<script>([\s\S]*?)<\/script>/g)) {
-    const hash = createHash('sha256').update(script).digest('base64')
-    if (!csp.includes(`'sha256-${hash}'`)) bad('has an inline script the policy blocks')
-  }
+  if (!/Content-Security-Policy" content="[^"]*script-src &#x27;self&#x27;;/.test(html))
+    bad('is missing its content policy')
+  if (/<script>|<script(?![^>]*(\ssrc=|ld\+json))/.test(html)) bad('has an inline script the policy blocks')
 
   const sources = [
     ...all(html, /\s(?:href|src)="([^"]+)"/g),
