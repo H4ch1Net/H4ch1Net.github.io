@@ -1,0 +1,471 @@
+/* Home page sections, project pages, logs and the 404 page. */
+
+.section {
+  padding-block: clamp(60px, 8vw, 112px);
+}
+.section--tint {
+  background: var(--tint);
+}
+.section__head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: end;
+  gap: 12px clamp(28px, 5vw, 80px);
+  margin-bottom: clamp(28px, 4vw, 48px);
+}
+
+/* Project cards ------------------------------------------------------ */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(36px, 5vw, 64px) clamp(20px, 3vw, 36px);
+}
+.card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 20px;
+}
+.card .mat {
+  container-type: inline-size;
+  padding: clamp(14px, 2.4vw, 32px);
+}
+.card__text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.card h3 {
+  font-size: 1.75rem;
+}
+.card h3 a {
+  text-decoration: none;
+}
+/* The whole card opens the project; the other links sit above it. */
+.card h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.card:hover h3 a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+.card h3 a:focus-visible {
+  outline: none;
+}
+.card:has(h3 a:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 8px;
+}
+.card__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 2px;
+}
+.card__links a {
+  position: relative;
+  padding-block: 4px;
+}
+.card__more {
+  padding-block: 4px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.more__title {
+  margin-top: clamp(56px, 7vw, 88px);
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--ink);
+}
+.more li {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);
+  gap: 8px clamp(20px, 3vw, 40px);
+  padding-block: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.more h4 {
+  font-size: 1.25rem;
+}
+.more span {
+  display: block;
+}
+
+/* Experience --------------------------------------------------------- */
+
+.jobs > li {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 12px clamp(28px, 5vw, 80px);
+  padding-block: 28px;
+  border-top: 1px solid var(--line);
+}
+.points {
+  display: grid;
+  gap: 12px;
+  max-width: 44em;
+}
+.imaging {
+  max-width: 44em;
+  margin-top: 30px;
+}
+.imaging figcaption {
+  font-weight: 600;
+}
+.pcs {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+.pcs__row {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: clamp(3px, 0.7vw, 8px);
+}
+.pcs svg {
+  width: 100%;
+  fill: var(--muted);
+}
+.pcs--after svg {
+  fill: light-dark(#0a7a45, #35e27f);
+}
+
+/* Results ------------------------------------------------------------ */
+
+.honors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px clamp(20px, 3vw, 40px);
+}
+.honors li {
+  padding-top: 18px;
+  border-top: 2px solid var(--ink);
+}
+.honors__mark {
+  margin-bottom: 14px;
+  font: 600 clamp(3rem, 5.4vw, 4.6rem) / 0.95 var(--display);
+  letter-spacing: -0.015em;
+}
+.honors h3 {
+  margin-bottom: 6px;
+  font-size: 1.35rem;
+}
+
+.ncl {
+  margin-top: clamp(48px, 6vw, 76px);
+}
+.ncl table {
+  width: 100%;
+  margin-top: 16px;
+}
+.ncl th,
+.ncl td {
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.ncl thead th {
+  padding-block: 8px;
+  border-bottom: 2px solid var(--ink);
+  font-weight: 400;
+  color: var(--muted);
+}
+.ncl tbody th {
+  font-weight: 600;
+  width: 22%;
+}
+.ncl td {
+  width: 39%;
+}
+.tier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 16px;
+  min-height: 58px;
+  padding-block: 8px;
+  text-decoration: none;
+}
+.tier__name {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.tier:hover .tier__name {
+  text-decoration-thickness: 2px;
+}
+.tier__pct {
+  color: var(--muted);
+}
+/* Five port lights, one per tier from Bronze to Diamond. */
+.tier__bar {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 3px;
+  background: #1d2224;
+}
+.tier__bar span {
+  width: 14px;
+  height: 7px;
+  border-radius: 1px;
+  background: #3a4447;
+}
+.tier__bar .on {
+  background: var(--led-green);
+}
+
+.lists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px clamp(28px, 5vw, 80px);
+  margin-top: clamp(48px, 6vw, 76px);
+}
+.lists h3 {
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--ink);
+}
+.rows li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.rows .muted {
+  display: block;
+}
+
+/* Tools and contact -------------------------------------------------- */
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px clamp(20px, 3vw, 40px);
+}
+.tools p {
+  margin-top: 12px;
+}
+.contact__in {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 24px clamp(28px, 5vw, 80px);
+}
+.contact h2 {
+  font-size: clamp(2.4rem, 5vw, 4.2rem);
+  line-height: 1;
+}
+.contact__mail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 22px;
+  font: 600 1.5rem/1.2 var(--display);
+}
+.contact__mail .button {
+  font-size: 1rem;
+  font-family: var(--sans);
+}
+.contact__mail .button[hidden] {
+  display: none;
+}
+.contact__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin-top: 22px;
+}
+
+/* Project page ------------------------------------------------------- */
+
+.project__head {
+  padding-block: clamp(28px, 4vw, 48px) clamp(28px, 4vw, 44px);
+}
+.back {
+  margin-bottom: clamp(20px, 3vw, 34px);
+}
+.project__summary {
+  max-width: 34em;
+  margin-top: 18px;
+  font-size: clamp(1.25rem, 1.9vw, 1.5rem);
+  line-height: 1.4;
+}
+.project__hero .mat {
+  padding: clamp(14px, 3vw, 44px) var(--gutter);
+}
+.project__hero .shot {
+  max-width: 1240px;
+  margin-inline: auto;
+}
+figcaption {
+  color: var(--muted);
+}
+.imaging figcaption {
+  color: inherit;
+}
+.project__hero figcaption {
+  padding-top: 12px;
+}
+.project__body {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 40px clamp(28px, 5vw, 80px);
+  padding-block: clamp(40px, 6vw, 80px);
+}
+.project__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.project aside dl {
+  margin-top: 26px;
+}
+.project aside dt {
+  margin-top: 16px;
+  color: var(--muted);
+}
+.prose > section + section {
+  margin-top: clamp(36px, 5vw, 56px);
+}
+.prose h2 {
+  margin-bottom: 16px;
+  font-size: clamp(1.7rem, 2.6vw, 2.1rem);
+}
+.prose p {
+  max-width: 40em;
+}
+.prose p + p,
+.prose p + .terminal,
+.prose p + .facts {
+  margin-top: 16px;
+}
+.prose figure {
+  margin-top: 28px;
+}
+.prose figcaption {
+  margin-top: 10px;
+}
+.facts div {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 2px 24px;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+}
+.facts dt {
+  font-weight: 600;
+}
+
+.next {
+  border-top: 12px solid var(--c);
+  background: var(--tint);
+}
+.next a {
+  display: grid;
+  gap: 6px;
+  padding-block: 34px 40px;
+  text-decoration: none;
+}
+.next__name {
+  font: 600 clamp(2rem, 3.6vw, 2.9rem) / 1.1 var(--display);
+}
+.next a:hover .next__name {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+
+.logs li {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: 12px clamp(28px, 5vw, 80px);
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.missing {
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+  min-height: 70vh;
+  align-content: center;
+  padding-block: 56px;
+}
+.missing h1 {
+  max-width: 13em;
+}
+.missing .terminal {
+  max-width: 100%;
+}
+
+/* Sizes -------------------------------------------------------------- */
+
+@media (min-width: 900px) {
+  .card--wide {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    grid-template-rows: auto;
+    gap: clamp(28px, 4vw, 56px);
+    align-items: center;
+  }
+  .card--wide h3 {
+    font-size: 2.3rem;
+  }
+  .card--flip .mat {
+    order: 2;
+  }
+  .card--flip {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+  .project aside {
+    position: sticky;
+    top: 96px;
+    align-self: start;
+  }
+}
+@media (max-width: 899px) {
+  .section__head,
+  .cards,
+  .contact__in,
+  .project__body,
+  .jobs > li,
+  .logs li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .honors,
+  .lists,
+  .tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .more li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .tier {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: 12px;
+  }
+  .tier__bar span {
+    width: 11px;
+  }
+  .ncl tbody th {
+    padding-right: 10px;
+    vertical-align: top;
+    padding-top: 10px;
+  }
+  .facts div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rows li {
+    gap: 14px;
+  }
+}

@@ -1,0 +1,405 @@
+/* Tokens, type and shared pieces. Colors are written once with light-dark();
+   the Lights switch sets data-theme on <html>. */
+
+@font-face {
+  font-family: 'Barlow';
+  src: url('/fonts/barlow-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow';
+  src: url('/fonts/barlow-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  src: url('/fonts/barlow-semi-condensed-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono-latin-var.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+
+  --wall: light-dark(#f4f5f4, #101213);
+  --tint: light-dark(#e6e9e8, #171a1b);
+  --closet: light-dark(#d5dad9, #08090a);
+  --ink: light-dark(#15191a, #e8ecea);
+  --muted: light-dark(#51595b, #9ea7a8);
+  --line: light-dark(#c3cac8, #2d3335);
+  --action: light-dark(#15191a, #e8ecea);
+  --action-ink: light-dark(#ffffff, #101213);
+  --focus: light-dark(#0a7a45, #3ee686);
+
+  --led-green: #35e27f;
+  --led-amber: #ffab1f;
+
+  --term: #0b0d0e;
+  --term-ink: #cfd6d4;
+  --term-dim: #8b9593;
+
+  /* Patch cable colors, one per project. */
+  --red: #e23d28;
+  --yellow: #f7c412;
+  --orange: #f47b20;
+  --teal: #17a39b;
+  --blue: #1f66e5;
+  --violet: #7b5bd1;
+  --grey: #a9b0b2;
+  --white: #eceae2;
+
+  --sans: 'Barlow', 'Helvetica Neue', Arial, sans-serif;
+  --display: 'Barlow Semi Condensed', 'Barlow', 'Arial Narrow', Arial, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+
+  --radius: 4px;
+  --gutter: clamp(18px, 4vw, 48px);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+.c-sentryd {
+  --c: var(--red);
+}
+.c-lunar-navigator {
+  --c: var(--yellow);
+}
+.c-recurse {
+  --c: var(--orange);
+}
+.c-argus {
+  --c: var(--teal);
+}
+.c-switch-vis {
+  --c: var(--blue);
+}
+.c-ks-light {
+  --c: var(--violet);
+}
+.c-bagley {
+  --c: var(--grey);
+}
+.c-spare {
+  --c: var(--white);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  background: var(--wall);
+  color: var(--ink);
+  font: 400 1.125rem/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+main:focus {
+  outline: none;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.6rem, 5.6vw, 4.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+}
+h2 {
+  font-size: clamp(2rem, 3.6vw, 2.9rem);
+  letter-spacing: -0.01em;
+}
+h3 {
+  font-size: 1.5rem;
+}
+p,
+dd {
+  text-wrap: pretty;
+}
+strong {
+  font-weight: 600;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+table {
+  border-collapse: collapse;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: calc(1240px + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.muted {
+  color: var(--muted);
+}
+.skip {
+  position: fixed;
+  z-index: 20;
+  top: 8px;
+  left: 8px;
+  padding: 10px 16px;
+  background: var(--action);
+  color: var(--action-ink);
+  border-radius: var(--radius);
+  translate: 0 -200%;
+}
+.skip:focus {
+  translate: 0 0;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.62em 1.1em 0.66em;
+  border: 1.5px solid var(--action);
+  border-radius: var(--radius);
+  background: var(--action);
+  color: var(--action-ink);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.button--plain {
+  background: transparent;
+  color: var(--action);
+}
+.button:hover {
+  background: color-mix(in oklab, var(--action) 86%, var(--wall));
+}
+.button--plain:hover {
+  background: color-mix(in oklab, var(--action) 10%, transparent);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Header ------------------------------------------------------------- */
+
+.top {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  background: var(--wall);
+  border-bottom: 1px solid var(--line);
+}
+.top__in {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 3vw, 34px);
+  min-height: 64px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  font: 600 1.3rem/1 var(--display);
+  text-decoration: none;
+}
+.mark__case {
+  fill: #1e2325;
+}
+.mark__hole {
+  fill: #000;
+  stroke: #59646a;
+}
+.mark__pins {
+  stroke: #d9a93b;
+  stroke-width: 1.6;
+}
+.mark__led {
+  fill: var(--led-green);
+}
+.top nav {
+  display: flex;
+  gap: clamp(14px, 2.2vw, 28px);
+}
+.top nav a {
+  padding-block: 10px;
+  text-decoration: none;
+}
+.top nav a:hover {
+  text-decoration: underline;
+}
+
+/* The theme toggle is a wall light switch: rocker up, lights on. */
+.lights {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.lights[hidden] {
+  display: none;
+}
+.lights__plate {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 36px;
+  border: 1px solid light-dark(#b7bfbd, #4a5356);
+  border-radius: 3px;
+  background: light-dark(#ffffff, #24292b);
+}
+.lights__rocker {
+  width: 11px;
+  height: 22px;
+  border: 1px solid light-dark(#aab3b1, #4f595c);
+  border-radius: 1.5px;
+  background: linear-gradient(light-dark(#dfe4e2, #15191a) 50%, light-dark(#ffffff, #3a4346) 50%);
+}
+.lights[aria-pressed='true'] .lights__rocker {
+  background: linear-gradient(light-dark(#ffffff, #3a4346) 50%, light-dark(#cfd6d4, #15191a) 50%);
+}
+
+/* Footer ------------------------------------------------------------- */
+
+.foot {
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 1rem;
+}
+.foot__in {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding-block: 26px;
+}
+
+/* Pictures of the projects, on a mat in the project's cable color. */
+.mat {
+  background: var(--c);
+  padding: clamp(14px, 3.2cqi, 44px);
+}
+.shot {
+  width: 100%;
+  border-radius: var(--radius);
+  background: #111;
+}
+
+.terminal {
+  overflow-x: auto;
+  padding: 20px 22px;
+  border: 1px solid #252b2d;
+  border-radius: var(--radius);
+  background: var(--term);
+  color: var(--term-ink);
+  font: 400 0.875rem/1.65 var(--mono);
+  font-variant-ligatures: none;
+}
+
+@media (max-width: 720px) {
+  body {
+    font-size: 1.0625rem;
+  }
+  .top__in {
+    flex-wrap: wrap;
+    gap: 0 18px;
+    padding-top: 6px;
+  }
+  .top nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
+  }
+  html {
+    scroll-padding-top: 116px;
+  }
+}
+@media (max-height: 520px) {
+  .top {
+    position: static;
+  }
+}
+
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  @view-transition {
+    navigation: none;
+  }
+}
+
+@media print {
+  .top nav,
+  .lights,
+  .skip,
+  .console {
+    display: none;
+  }
+}
