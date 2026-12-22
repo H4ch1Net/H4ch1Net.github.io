@@ -26,9 +26,13 @@ for (const [path, html] of pages) {
   if (!description || unescape(description).length > 200) bad('description is missing or longer than 200 characters')
   if (/[\u2013\u2014]/.test(body)) bad('has an em or en dash in its text')
   if (/\sstyle="/.test(html)) bad('has an inline style')
-  // Only the renders are decoration. Every other image needs a description.
+  // Only the renders and the stills behind clips are decoration (a clip has its
+  // own description). Every other image needs one.
   for (const [img] of html.matchAll(/<img\b[^>]*>/g))
-    if (!/\salt="[^"]+"/.test(img) && !/\salt=""/.test(img.includes('src="/render/') ? img : ''))
+    if (
+      !/\salt="[^"]+"/.test(img) &&
+      !/\salt=""/.test(/src="\/(render\/|work\/[^"]+[a-z]\.webp")/.test(img) ? img : '')
+    )
       bad('has an image without alt text')
 
   if (!/Content-Security-Policy" content="[^"]*script-src &#x27;self&#x27;;/.test(html))
@@ -36,7 +40,7 @@ for (const [path, html] of pages) {
   if (/<script>|<script(?![^>]*(\ssrc=|ld\+json))/.test(html)) bad('has an inline script the policy blocks')
 
   const sources = [
-    ...all(html, /\s(?:href|src|poster)="([^"]+)"/g),
+    ...all(html, /\s(?:href|src)="([^"]+)"/g),
     ...all(html, /\ssrcSet="([^"]+)"/gi).flatMap(s => s.split(',').map(x => x.trim().split(' ')[0])),
     ...all(html, /property="og:image" content="https:\/\/h4ch1\.net([^"]+)"/g),
   ]

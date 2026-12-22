@@ -30,13 +30,13 @@ art/
   trace.py          runs the rover's program in its simulator and records where it goes
   route.json        that recording
   rover.py          a model of the rover, built from photos of the real one
-  route.py          the Blender scene: the rover and its route as a long-exposure photo
+  route.py          the Blender scene: the rover and its route on concrete, as a long-exposure photo
   develop.py        turns the renders into public/render/
 public/
   fonts/            woff2 files + OFL.txt
   render/           the pictures made by art/, AVIF with a WebP fallback
   work/             project captures at 1600 and 800 pixels wide (`-card` ones are closer crops), and the
-                    photo and clip of the real rover
+                    photos and clips of the real rover
   cards/            1200x630 link-preview images, one per page
 src/
   content/
@@ -45,10 +45,10 @@ src/
     route.json      the rover's route for the map on its page, written by art/trace.py
     logs/*.md       log entries
   site/             JSX templates: Layout, Home, Pages (project, results, logs, 404), RouteMap, render (routes)
-  client/main.js    all the browser code: CSS imports and the copy button
+  client/main.js    all the browser code: CSS imports, the copy button and the clips
   styles/           base.css (tokens, shared pieces), pages.css (everything else)
   Reflection.jsx/css  an unrelated coursework page, not part of the site or the build
-scripts/            static-pages.js, check-dist.js, make-shots.py, make-images.js
+scripts/            static-pages.js, check-dist.js, make-shots.py, make-clips.py, make-images.js
 tests/              node --test files
 ```
 
@@ -81,8 +81,8 @@ the `CONTACT.resume` line in `Home.jsx` into a link to `/resume.pdf`.
 - Lead with software. The site is for software engineering roles; IT work is background, not the pitch.
 - Code shown on a page is copied exactly from the public repo it links to. Update it when that changes.
 - The rover's route comes from a simulator that was not checked against the real rover. Say so.
-- Photos and clips never show anyone's face. Remove sound and metadata before adding one:
-  `ffmpeg -i IN -an -map_metadata -1 -c:v libx264 -crf 27 -pix_fmt yuv420p -movflags +faststart OUT.mp4`
+- Photos and clips never show a person, a name, an email address or an invite link. Team photos stay
+  off the site. `scripts/make-clips.py` edits the clips and leaves out sound and metadata.
 - Project pictures are captures of the real programs. Do not replace them with mockups.
 - No em dashes in visible text (tested).
 - Never commit `job-hunter`'s `criteria.yaml` or any file containing personal pay floor / scoring
@@ -135,7 +135,7 @@ programs do the talking, and the type stays out of the way.
 pip install bpy==5.3.1 pillow
 python art/trace.py path/to/NCAS26-RedGiant-Jarvis   # only when the rover's program changes
 python art/route.py renders/ hero --scale 0.33       # quick look
-python art/route.py renders/                         # all four, about 7 minutes on 4 cores
+python art/route.py renders/                         # all four, about 15 minutes on 4 cores
 python art/develop.py renders/
 ```
 
@@ -144,6 +144,8 @@ Frame new views so the place where text goes is bare floor, then darken it with 
 ## Coding rules
 
 - Templates are JSX: use `className`, no inline `style={{}}` (the content policy blocks it).
+- Clips have no sound. They play only while on screen, always have a pause button, and wait for a click
+  if the visitor asked for less motion or less data.
 - Motion is small and short. The map on the rover page draws its route once, in under five seconds, and
   is simply there with `prefers-reduced-motion`.
 - Pages must work without JavaScript. Controls that need it start `hidden`.

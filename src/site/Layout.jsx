@@ -114,20 +114,31 @@ export function Shot({ shot, sizes, eager, height = 1000 }) {
   )
 }
 
-// A short clip without sound. It plays only when asked to.
-export function Clip({ src, width, height, alt }) {
+// A short clip without sound, made by scripts/make-clips.py. client/main.js plays
+// it while it is on screen. Without JavaScript, or if the visitor asked for less
+// motion, it waits for a click. The still is a separate picture so it can load late.
+export function Clip({ src, alt, caption }) {
   return (
-    <video
-      className="shot"
-      src={`/work/${src}.mp4`}
-      poster={`/work/${src}.webp`}
-      width={width}
-      height={height}
-      aria-label={alt}
-      controls
-      playsInline
-      preload="none"
-    />
+    <figure className="clip">
+      <div className="clip__frame">
+        <img src={`/work/${src}.webp`} width="960" height="720" alt="" loading="lazy" decoding="async" />
+        <video
+          src={`/work/${src}.mp4`}
+          width="960"
+          height="720"
+          aria-label={alt}
+          controls
+          muted
+          loop
+          playsInline
+          preload="none"
+        />
+        <button type="button" hidden>
+          <span />
+        </button>
+      </div>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
   )
 }
 

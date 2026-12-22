@@ -7,6 +7,13 @@
 //   intro    the opening paragraph of the project page
 //   shot     full capture in public/work/, made from the real app
 //   thumb    a closer crop of it for the home page (see scripts/make-shots.py)
+//   clip     a short clip to show on the home page instead (see scripts/make-clips.py)
+
+const ROVER_PHOTO = {
+  src: 'rover',
+  alt: 'The real rover on a red tablecloth: a white LEGO EV3 computer on top, two round sensor eyes in front, a wheel on each side and a gray claw held out to one side.',
+  caption: 'The finished rover.',
+}
 
 export const PROJECTS = [
   {
@@ -26,9 +33,12 @@ export const PROJECTS = [
     links: [{ label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/NCAS26-RedGiant-Jarvis' }],
     credit:
       'I wrote the code for the competition; a teammate handled design and math. AI later tidied it for GitHub and wrote the docs and the simulator.',
-    thumb: {
-      src: 'rover',
-      alt: 'The real rover on a red tablecloth: a white LEGO EV3 computer on top, two round sensor eyes in front, a wheel on each side and a gray claw held out to one side.',
+    thumb: ROVER_PHOTO,
+    extraShot: ROVER_PHOTO,
+    clip: {
+      src: 'rover-edge',
+      alt: 'The rover drives up to a strip of pink paper on the floor. When its sensor reaches the paper it stops, backs up and turns around.',
+      caption: 'The real rover finding the edge of a test field.',
     },
     map: {
       alt: 'A map of the field from above. The rover drives six lanes from bottom to top, with a detour in the last one, then follows the same path back. Every second lane tilts away from the plan.',
@@ -36,16 +46,55 @@ export const PROJECTS = [
     },
     sections: [
       {
-        title: 'On a real floor',
+        title: 'The plan',
         body: [
-          'An early version on a test drive, before it had the claw. It rolls over three rocks and keeps them inside the skirt of tank tread under its body.',
+          'We planned the code on a whiteboard first: which functions it needed, and what to do at each step. Drive forward if nothing is there, stop at an edge, collect a rock.',
+          'Not all of it made the final program. It stays inside the edge and finds its way home, but it never looks for rocks. It collects the ones it drives over.',
         ],
-        clip: {
-          src: 'rover-drive',
-          width: 1120,
-          height: 700,
-          alt: 'The rover drives across a carpet and over three rocks in a row. The rocks end up inside the black skirt around its body.',
+        shot: {
+          src: 'rover-plan',
+          height: 880,
+          alt: 'A whiteboard with a checklist titled Functions To Code. Power to wheels, mineral identification and basic movement commands are ticked. Next to it: if nothing, forward; elif bound, stop; elif rock, collect.',
+          caption: 'The list during the build, with the first three done.',
         },
+      },
+      {
+        title: 'Finding the edge',
+        body: [
+          'The color sensor hangs in front of the right wheel and looks at the floor. One reading is not enough, because a scuff can look blue for a moment. The rover stops after two in a row, which takes about 40 milliseconds.',
+          'In these two tests, strips of paper stand in for the tape.',
+        ],
+        code: `def edge_color_seen(state):
+    c = color.color()
+    if c in EDGE_COLORS:
+        state["edge_count"] += 1
+    else:
+        state["edge_count"] = 0
+    return state["edge_count"] >= COLOR_DEBOUNCE`,
+        clips: [
+          {
+            src: 'rover-first',
+            alt: 'An early build of the rover drives toward a strip of yellow paper on the floor and rolls over it without stopping.',
+            caption: 'An early build drives straight over the edge.',
+          },
+          {
+            src: 'rover-edge',
+            alt: 'The finished rover drives up to a strip of pink paper. When the blue light of its sensor reaches the paper it stops, backs up and turns around.',
+            caption: 'The finished one stops, backs up and turns. Pauses are cut.',
+          },
+        ],
+      },
+      {
+        title: 'Collecting rocks',
+        body: [
+          'The skirt under the body is tank tread. Rocks go in at the front and stay inside while the rover drives on. This was before it had the claw.',
+        ],
+        clips: [
+          {
+            src: 'rover-rocks',
+            alt: 'The rover drives across a carpet and over three rocks in a row. The rocks end up inside the black skirt under its body.',
+          },
+        ],
       },
       {
         title: 'Driving straight',

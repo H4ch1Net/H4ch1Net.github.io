@@ -26,6 +26,12 @@ COLORS = {
     "screen": ((0.24, 0.29, 0.27), 0.12),
 }
 
+LIGHTS = {
+    # name: color, strength
+    "lit": ((0.02, 0.9, 0.25), 2.5),
+    "sensor light": ((0.10, 0.12, 1.0), 160),
+}
+
 
 class Rover:
     def __init__(self, scale):
@@ -41,10 +47,11 @@ class Rover:
             m = bpy.data.materials.new(name)
             m.use_nodes = True
             surface = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-            if name == "lit":
+            if name in LIGHTS:
+                color, strength = LIGHTS[name]
                 surface.inputs["Base Color"].default_value = (0, 0, 0, 1)
-                surface.inputs["Emission Color"].default_value = (0.02, 0.9, 0.25, 1)
-                surface.inputs["Emission Strength"].default_value = 2.5
+                surface.inputs["Emission Color"].default_value = (*color, 1)
+                surface.inputs["Emission Strength"].default_value = strength
             else:
                 color, rough = COLORS[name]
                 surface.inputs["Base Color"].default_value = (*color, 1)
@@ -342,6 +349,7 @@ class Rover:
         self.box((84, -72, 34), (22, 24, 40), "white", bevel=3)
         self.box((94, -72, 27), (9, 24, 34), "gray", bevel=2.5)
         self.box((84, -72, 13), (20, 20, 6), "gray", bevel=2)
+        self.rod((84, -72, 9.4), (84, -72, 10.4), 5, "sensor light", 24, 0)
         for spot in ((52, -86, 77), (86, -86, 54), (40, -58, 86)):
             self.pin(spot, left, length=14)
 

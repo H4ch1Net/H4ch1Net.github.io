@@ -40,7 +40,7 @@ test('projects have their own id, group, pictures, card, credit and source', () 
     assert.ok(p.thumb && (p.map || p.shot), `${p.id} needs a thumb and a picture at the top of its page`)
     assert.ok(existsSync(`public/cards/${p.id}.jpg`), `${p.id} needs a card: run scripts/make-images.js`)
     assert.ok(p.credit && p.links.some(l => /source/i.test(l.label)), `${p.id}: credit and source`)
-    for (const shot of [p.shot, p.thumb, p.extraShot].filter(Boolean)) {
+    for (const shot of [p.shot, p.thumb, p.extraShot, ...p.sections.map(s => s.shot)].filter(Boolean)) {
       assert.ok(shot.alt.length > 40, `${shot.src} needs a real description`)
       for (const w of [800, 1600]) assert.ok(existsSync(`public/work/${shot.src}-${w}.webp`), `${shot.src}-${w}`)
     }
@@ -58,7 +58,7 @@ test('projects built with AI say so, and the main three say how they were tested
 
 test('pictures and clips inside a page exist and are described', () => {
   for (const p of PROJECTS) {
-    for (const { clip } of p.sections.filter(s => s.clip)) {
+    for (const clip of [p.clip, ...p.sections.flatMap(s => s.clips ?? [])].filter(Boolean)) {
       assert.ok(clip.alt.length > 40, `${p.id}: ${clip.src} needs a real description`)
       for (const type of ['mp4', 'webp']) assert.ok(existsSync(`public/work/${clip.src}.${type}`))
     }

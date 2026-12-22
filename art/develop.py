@@ -36,8 +36,8 @@ def main(renders):
         photo = develop(Image.open(renders / f"{name}.png").convert("RGB"))
         for width in widths:
             small = photo.resize((width, round(photo.height * width / photo.width)), Image.LANCZOS)
-            small.save(OUT / f"{name}-{width}.avif", quality=62, speed=3)
-            small.save(OUT / f"{name}-{width}.webp", quality=80, method=6)
+            small.save(OUT / f"{name}-{width}.avif", quality=74, speed=3)
+            small.save(OUT / f"{name}-{width}.webp", quality=86, method=6)
 
 
 if __name__ == "__main__":

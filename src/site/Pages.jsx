@@ -54,10 +54,18 @@ export function ProjectPage({ project: p }) {
                 </pre>
               )}
               {s.code && <Code text={s.code} label={`${p.name} source code: ${s.title}`} />}
-              {s.clip && (
+              {s.shot && (
                 <figure>
-                  <Clip {...s.clip} />
+                  <Shot shot={s.shot} sizes="(min-width: 900px) 700px, 92vw" />
+                  <figcaption>{s.shot.caption}</figcaption>
                 </figure>
+              )}
+              {s.clips && (
+                <div className={s.clips.length > 1 ? 'pair' : undefined}>
+                  {s.clips.map(c => (
+                    <Clip key={c.src} {...c} />
+                  ))}
+                </div>
               )}
               {s.photo && (
                 <figure>

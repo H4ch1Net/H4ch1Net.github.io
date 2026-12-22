@@ -294,9 +294,63 @@ a:hover {
   border-radius: var(--radius);
   background: var(--raised);
 }
-video.shot {
-  display: block;
-  height: auto;
+
+.clip__frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+.clip__frame :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.clip__frame button {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 50%;
+  background: rgb(10 10 10 / 0.62);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.clip__frame button:hover {
+  background: rgb(10 10 10 / 0.85);
+}
+.clip__frame button[hidden] {
+  display: none;
+}
+.clip__frame button span {
+  width: 11px;
+  height: 13px;
+  border-inline: 3.5px solid;
+}
+.clip__frame button.is-paused span {
+  width: 13px;
+  margin-left: 3px;
+  border: 0;
+  background: currentcolor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.feature .clip figcaption {
+  margin-top: 12px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 0 20px;
 }
 .photo img {
   width: 100%;

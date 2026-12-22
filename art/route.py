@@ -27,39 +27,49 @@ import rover
 ROUTE = json.loads(Path(__file__).with_name("route.json").read_text())
 
 # Framing: size in pixels, where the camera is, what it points at, what is in
-# focus, lens in millimeters, f-stop and how bright the light is.
+# focus, lens in millimeters, f-stop, how bright the line is, and the lamps (1 if
+# not given).
 VIEWS = {
     "hero": dict(
         size=(2400, 1350),
-        camera=(-6.5, 26, 4.6),
-        target=(3.6, 20.65, -0.9),
+        camera=(-7.6, 24.2, 2.5),
+        target=(3.6, 21, 0.35),
         focus=(-0.4, 20.6, 1),
-        lens=30,
-        stop=0.3,
+        lens=36,
+        stop=0.4,
         light=5,
         rover=True,
     ),
     "hero-phone": dict(
         size=(1170, 1270),
-        camera=(-6.5, 25.4, 4.9),
-        target=(2.6, 18.75, -0.55),
+        camera=(-7.6, 24.4, 2.9),
+        target=(3.6, 19.35, -0.35),
         focus=(-0.4, 20.6, 1),
-        lens=38,
-        stop=0.3,
+        lens=47,
+        stop=0.4,
         light=5,
         rover=True,
     ),
     "home": dict(
-        size=(1600, 1000), camera=(-6.2, -5, 3.6), target=(1.6, 1.6, 0.1), focus=(0.6, 0, 1), lens=40, stop=0.16, light=4
+        size=(1600, 1000), camera=(-6.2, -5, 3.6), target=(1.6, 1.6, 0.1), focus=(0.6, 0, 1), lens=40, stop=0.24, light=4, lamps=0.22
     ),
     "turn": dict(
-        size=(2400, 1100), camera=(-10, 18, 4.6), target=(3, 22.8, -1.8), focus=(-0.4, 20.6, 1), lens=33, stop=0.16, light=6
+        size=(2400, 1100), camera=(-10, 18, 4.6), target=(3, 22.8, -1.8), focus=(-0.4, 20.6, 1), lens=33, stop=0.24, light=6, lamps=0.22
     ),
 }
 
-TILE = 6
+# Where each light is, seen from the camera: distance past the subject, to its
+# left, and above it. Then size, power, color and spread. The back light rakes
+# across the floor toward the camera, which is what brings out the concrete. The
+# other two are softboxes for the rover.
+LIGHTS = {
+    "back": ((26, 1, 9), (14, 4), 330, (0.80, 0.90, 1), 60),
+    "side": ((-3.5, 9.5, 6), (4, 5), 420, (1, 0.95, 0.88), 60),
+    "front": ((-6.5, -7.5, 7), (6, 6), 80, (0.92, 0.96, 1), 45),
+}
 TAPE = dict(west=-2.2, south=-2.2, east=38.7, north=23)
-GREEN = (0.01, 0.8, 0.31)
+GREEN = (0.004, 0.8, 0.26)
+SEEN = 0.45  # how bright the line looks, next to the light it throws
 
 
 def material(name, color, rough):
@@ -78,71 +88,102 @@ def add(name, mesh, mat):
     return o
 
 
-def tile_material():
-    """Sealed vinyl: polished more in some places than others, and never flat."""
-    m, surface = material("tile", (0.035, 0.037, 0.04), 0.25)
+def nodes_of(m):
+    """Shorthand for wiring up a material: returns three small helpers."""
     nodes, links = m.node_tree.nodes, m.node_tree.links
     where = nodes.new("ShaderNodeTexCoord").outputs["Object"]
 
-    def noise(scale, detail):
+    def noise(scale, detail=6, rough=0.55, stretch=(1, 1, 1), turn=0):
+        mapping = nodes.new("ShaderNodeMapping")
+        mapping.inputs["Scale"].default_value = stretch
+        mapping.inputs["Rotation"].default_value = (0, 0, turn)
+        links.new(where, mapping.inputs["Vector"])
         n = nodes.new("ShaderNodeTexNoise")
         n.inputs["Scale"].default_value = scale
         n.inputs["Detail"].default_value = detail
-        links.new(where, n.inputs["Vector"])
+        n.inputs["Roughness"].default_value = rough
+        links.new(mapping.outputs["Vector"], n.inputs["Vector"])
         return n.outputs["Fac"]
 
-    polish = nodes.new("ShaderNodeMapRange")
-    polish.inputs["To Min"].default_value = 0.13
-    polish.inputs["To Max"].default_value = 0.45
-    links.new(noise(1.3, 9), polish.inputs["Value"])
-    links.new(polish.outputs["Result"], surface.inputs["Roughness"])
+    def span(value, low, high, start=0.3, end=0.7):
+        n = nodes.new("ShaderNodeMapRange")
+        for name, v in (("From Min", start), ("From Max", end), ("To Min", low), ("To Max", high)):
+            n.inputs[name].default_value = v
+        links.new(value, n.inputs["Value"])
+        return n.outputs["Result"]
+
+    def math_(kind, a, b):
+        n = nodes.new("ShaderNodeMath")
+        n.operation = kind
+        for slot, v in zip(n.inputs, (a, b)):
+            if isinstance(v, (int, float)):
+                slot.default_value = v
+            else:
+                links.new(v, slot)
+        return n.outputs["Value"]
+
+    return noise, span, math_
+
+
+def concrete():
+    """Dark polished concrete: cloudy from the pour, worn by the polisher, with
+    fine grit and a few hairline scratches that only show in the light."""
+    m, surface = material("concrete", (0.03, 0.03, 0.03), 0.3)
+    nodes, links = m.node_tree.nodes, m.node_tree.links
+    noise, span, math_ = nodes_of(m)
+
+    clouds = math_("MULTIPLY", span(noise(0.22, 8, 0.6), 0.55, 1.35), span(noise(1.4, 10, 0.66), 0.72, 1.25))
+    grit = span(noise(48, 3, 0.7), 0.82, 1.18)
+    shade = math_("MULTIPLY", math_("MULTIPLY", clouds, grit), 0.04)
+    color = nodes.new("ShaderNodeCombineColor")
+    for name, tint in (("Red", 0.98), ("Green", 1.0), ("Blue", 1.05)):
+        links.new(math_("MULTIPLY", shade, tint), color.inputs[name])
+    links.new(color.outputs["Color"], surface.inputs["Base Color"])
+
+    scratches = math_(
+        "ADD",
+        span(noise(5, 2, 0.5, (0.05, 9, 1), 0.5), 0, 0.09, 0.66, 0.72),
+        span(noise(5, 2, 0.5, (0.05, 9, 1), 2.1), 0, 0.09, 0.67, 0.73),
+    )
+    polish = math_("MULTIPLY", span(noise(0.5, 9, 0.68), 0.2, 0.42), span(noise(9, 6, 0.7), 0.85, 1.2))
+    links.new(math_("ADD", polish, scratches), surface.inputs["Roughness"])
 
     bump = nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.05
-    bump.inputs["Distance"].default_value = 0.05
-    links.new(noise(26, 5), bump.inputs["Height"])
+    bump.inputs["Strength"].default_value = 0.09
+    bump.inputs["Distance"].default_value = 0.03
+    links.new(math_("ADD", noise(2.2, 4), math_("MULTIPLY", noise(60, 3, 0.7), 0.5)), bump.inputs["Height"])
     links.new(bump.outputs["Normal"], surface.inputs["Normal"])
     return m
 
 
-def floor(rng):
-    gap, edge = 0.03, 0.022
-    bm = bmesh.new()
-    for i in range(-5, 14):
-        for j in range(-5, 12):
-            west, south = i * TILE + gap, j * TILE + gap
-            east, north = (i + 1) * TILE - gap, (j + 1) * TILE - gap
-            base = [(west, south), (east, south), (east, north), (west, north)]
-            inner = [
-                (west + edge, south + edge),
-                (east - edge, south + edge),
-                (east - edge, north - edge),
-                (west + edge, north - edge),
-            ]
-            top = [bm.verts.new((x, y, rng.uniform(-0.006, 0.006))) for x, y in inner]
-            low = [bm.verts.new((x, y, -0.06)) for x, y in base]
-            bm.faces.new(top)
-            for k in range(4):
-                n = (k + 1) % 4
-                bm.faces.new((low[k], low[n], top[n], top[k]))
-    mesh = bpy.data.meshes.new("tiles")
-    bm.to_mesh(mesh)
-    add("tiles", mesh, tile_material())
+def floor():
+    mesh = bpy.data.meshes.new("floor")
+    mesh.from_pydata([(-90, -90, 0), (150, -90, 0), (150, 130, 0), (-90, 130, 0)], [], [(0, 1, 2, 3)])
+    add("floor", mesh, concrete())
 
-    grout = bpy.data.meshes.new("grout")
-    grout.from_pydata([(-60, -60, -0.05), (120, -60, -0.05), (120, 100, -0.05), (-60, 100, -0.05)], [], [(0, 1, 2, 3)])
-    add("grout", grout, material("grout", (0.006, 0.006, 0.006), 0.9)[0])
+
+def tape_material():
+    """Painter's tape: matte paper with fine ribs."""
+    m, surface = material("tape", (0.005, 0.032, 0.135), 0.75)
+    nodes, links = m.node_tree.nodes, m.node_tree.links
+    noise, span, math_ = nodes_of(m)
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.35
+    bump.inputs["Distance"].default_value = 0.012
+    links.new(noise(42, 3, 0.6), bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], surface.inputs["Normal"])
+    return m
 
 
 def tape(rng):
     """The blue tape around the field, laid by hand."""
-    blue = material("tape", (0.01, 0.075, 0.42), 0.42)[0]
+    blue = tape_material()
     w, s, e, n = (TAPE[k] for k in ("west", "south", "east", "north"))
     strips = [
-        (w - 0.3, s, e + 0.35, s, 0.02),
-        (w - 0.2, n, e + 0.3, n, 0.02),
-        (w, s - 0.35, w, n + 0.25, 0.035),
-        (e, s - 0.2, e, n + 0.4, 0.035),
+        (w - 0.3, s, e + 0.35, s, 0.004),
+        (w - 0.2, n, e + 0.3, n, 0.004),
+        (w, s - 0.35, w, n + 0.25, 0.009),
+        (e, s - 0.2, e, n + 0.4, 0.009),
     ]
     for x0, y0, x1, y1, height in strips:
         length = math.hypot(x1 - x0, y1 - y0)
@@ -151,7 +192,7 @@ def tape(rng):
         for k in range(61):
             spot = Vector((x0, y0, height)).lerp(Vector((x1, y1, height)), k / 60)
             spot += side * rng.uniform(-0.05, 0.05)
-            spot.z += rng.uniform(0, 0.012)
+            spot.z += rng.uniform(0, 0.004)
             pair = bm.verts.new(spot + side), bm.verts.new(spot - side)
             if last:
                 bm.faces.new((last[0], last[1], pair[1], pair[0]))
@@ -161,7 +202,7 @@ def tape(rng):
         add("tape", mesh, blue)
 
 
-def trail(name, points, brightness, height, radius=0.022, sides=8):
+def trail(name, points, brightness, height, radius=0.017, sides=8):
     """A thin glowing tube along the route."""
     points = np.array(points, float)
     xy = points[:, 1:] / 100
@@ -193,7 +234,15 @@ def trail(name, points, brightness, height, radius=0.022, sides=8):
     glow, light, out = (nodes.new(f"ShaderNode{n}") for n in ("Attribute", "Emission", "OutputMaterial"))
     glow.attribute_name = "glow"
     light.inputs["Color"].default_value = (*GREEN, 1)
-    links.new(glow.outputs["Fac"], light.inputs["Strength"])
+    # Seen directly, the line is dimmer than the light it throws, or it would
+    # wash out to white.
+    path, dim, scale = (nodes.new(f"ShaderNode{n}") for n in ("LightPath", "MapRange", "Math"))
+    dim.inputs["To Min"].default_value, dim.inputs["To Max"].default_value = 1, SEEN
+    links.new(path.outputs["Is Camera Ray"], dim.inputs["Value"])
+    scale.operation = "MULTIPLY"
+    links.new(glow.outputs["Fac"], scale.inputs[0])
+    links.new(dim.outputs["Result"], scale.inputs[1])
+    links.new(scale.outputs["Value"], light.inputs["Strength"])
     links.new(light.outputs["Emission"], out.inputs["Surface"])
     add(name, mesh, m)
 
@@ -207,7 +256,7 @@ def render(name, out, scale, samples):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     rng = random.Random(3)
-    floor(rng)
+    floor()
     tape(rng)
     home = ROUTE["home"]
     if view.get("rover"):
@@ -219,24 +268,23 @@ def render(name, out, scale, samples):
         heading = math.atan2(y1 - y0, x1 - x0)
         spot = (x1 / 100 - 0.6 * math.cos(heading), y1 / 100 - 0.6 * math.sin(heading))
         rover.build(spot, heading)
-        lamp = bpy.data.lights.new("flash", "AREA")
-        lamp.size, lamp.energy, lamp.color = 2.2, 125, (1, 0.97, 0.93)
-        lamp.spread = math.radians(44)
-        flash = bpy.data.objects.new("flash", lamp)
-        flash.location = (-7, 25, 6)
-        aim(flash, (*spot, 0.8))
-        scene.collection.objects.link(flash)
+        focus = (*spot, 0.7)
     else:
         trail("out", ROUTE["points"][:home], view["light"], 1.0)
         trail("back", ROUTE["points"][home:], view["light"] * 0.7, 1.04)
+        focus = view["focus"]
 
-    # One large soft light, high up behind the camera so the floor never glares.
-    lamp = bpy.data.lights.new("key", "AREA")
-    lamp.size, lamp.energy, lamp.color = 30, 19000, (0.86, 0.92, 1)
-    key = bpy.data.objects.new("key", lamp)
-    key.location = (-34, 16, 30)
-    aim(key, (16, 10, 0))
-    scene.collection.objects.link(key)
+    ahead = Vector(focus) - Vector(view["camera"])
+    ahead = Vector((ahead.x, ahead.y, 0)).normalized()
+    left = Vector((-ahead.y, ahead.x, 0))
+    for role, ((past, aside, above), size, energy, color, spread) in LIGHTS.items():
+        lamp = bpy.data.lights.new(role, "AREA")
+        lamp.shape, lamp.size, lamp.size_y = "RECTANGLE", *size
+        lamp.energy, lamp.color, lamp.spread = energy * view.get("lamps", 1), color, math.radians(spread)
+        o = bpy.data.objects.new(role, lamp)
+        o.location = Vector(focus) + ahead * past + left * aside + Vector((0, 0, above))
+        aim(o, focus)
+        scene.collection.objects.link(o)
     scene.world = bpy.data.worlds.new("dark")
     scene.world.use_nodes = True
     scene.world.node_tree.nodes["Background"].inputs[0].default_value = (0.004, 0.005, 0.006, 1)
@@ -268,7 +316,7 @@ if __name__ == "__main__":
     args.add_argument("out", type=Path)
     args.add_argument("views", nargs="*", help=f"any of: {', '.join(VIEWS)}")
     args.add_argument("--scale", type=float, default=1)
-    args.add_argument("--samples", type=int, default=48)
+    args.add_argument("--samples", type=int, default=64)
     args = args.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     for name in args.views or VIEWS:
