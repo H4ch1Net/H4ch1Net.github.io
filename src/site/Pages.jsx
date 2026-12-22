@@ -1,6 +1,6 @@
 import { PROJECTS } from '../content/projects.js'
 import { CERTS, COMPETITIONS, NCL_SEASONS, RESULTS, TIERS } from '../content/site.js'
-import { Code, Photo, Shot, external } from './Layout.jsx'
+import { Clip, Code, Photo, Shot, external } from './Layout.jsx'
 import { RouteMap } from './RouteMap.jsx'
 
 export function ProjectPage({ project: p }) {
@@ -54,6 +54,11 @@ export function ProjectPage({ project: p }) {
                 </pre>
               )}
               {s.code && <Code text={s.code} label={`${p.name} source code: ${s.title}`} />}
+              {s.clip && (
+                <figure>
+                  <Clip {...s.clip} />
+                </figure>
+              )}
               {s.photo && (
                 <figure>
                   <Photo {...s.photo} sizes="(min-width: 900px) 700px, 92vw" />

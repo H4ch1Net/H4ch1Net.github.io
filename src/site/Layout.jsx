@@ -114,6 +114,23 @@ export function Shot({ shot, sizes, eager, height = 1000 }) {
   )
 }
 
+// A short clip without sound. It plays only when asked to.
+export function Clip({ src, width, height, alt }) {
+  return (
+    <video
+      className="shot"
+      src={`/work/${src}.mp4`}
+      poster={`/work/${src}.webp`}
+      width={width}
+      height={height}
+      aria-label={alt}
+      controls
+      playsInline
+      preload="none"
+    />
+  )
+}
+
 // A render from public/render/, made by art/route.py. Behind text it only sets
 // the scene, so it has no description unless one is given.
 export function Photo({ name, widths, phone, width, height, eager, alt = '', sizes = '100vw' }) {

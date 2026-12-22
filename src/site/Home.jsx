@@ -1,6 +1,6 @@
 import { MORE_PROJECTS, PROJECTS } from '../content/projects.js'
 import { AI_WORK, BACKGROUND, CONTACT, HERO, HONORS, PROFILE, RESULTS, SETUP_TOOL, WORK } from '../content/site.js'
-import { Code, Photo, Shot, external } from './Layout.jsx'
+import { Photo, Shot, external } from './Layout.jsx'
 
 const inGroup = name => PROJECTS.filter(p => p.group === name)
 const liveLink = p => p.links.find(l => /live/i.test(l.label))
@@ -76,7 +76,7 @@ function Work() {
                 </a>
               </p>
             </div>
-            <Code text={p.sections.find(s => s.title === 'Getting home').code} label="How the rover reverses a move" />
+            <Shot shot={p.thumb} sizes="(min-width: 1340px) 670px, (min-width: 800px) 52vw, 94vw" />
           </article>
         ))}
 

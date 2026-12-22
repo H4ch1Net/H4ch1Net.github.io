@@ -1,4 +1,4 @@
-"""The pictures on the site: the rover's route as a long-exposure photo.
+"""The pictures on the site: the rover and its route as a long-exposure photo.
 
     pip install bpy==5.3.1 pillow
     python art/route.py renders/                    every picture, full size
@@ -22,16 +22,32 @@ import bmesh
 import numpy as np
 from mathutils import Vector
 
+import rover
+
 ROUTE = json.loads(Path(__file__).with_name("route.json").read_text())
 
 # Framing: size in pixels, where the camera is, what it points at, what is in
 # focus, lens in millimeters, f-stop and how bright the light is.
 VIEWS = {
     "hero": dict(
-        size=(2400, 1350), camera=(-17, 8.5, 11.5), target=(5.5, 18.6, -5.6), focus=(0, 8, 1), lens=25, stop=0.4, light=6
+        size=(2400, 1350),
+        camera=(-6.5, 26, 4.6),
+        target=(3.6, 20.65, -0.9),
+        focus=(-0.4, 20.6, 1),
+        lens=30,
+        stop=0.3,
+        light=5,
+        rover=True,
     ),
     "hero-phone": dict(
-        size=(1170, 1270), camera=(-15, 9.5, 11.5), target=(9, 10.8, -5), focus=(0, 9, 1), lens=33, stop=0.4, light=6
+        size=(1170, 1270),
+        camera=(-6.5, 25.4, 4.9),
+        target=(2.6, 18.75, -0.55),
+        focus=(-0.4, 20.6, 1),
+        lens=38,
+        stop=0.3,
+        light=5,
+        rover=True,
     ),
     "home": dict(
         size=(1600, 1000), camera=(-6.2, -5, 3.6), target=(1.6, 1.6, 0.1), focus=(0.6, 0, 1), lens=40, stop=0.16, light=4
@@ -194,8 +210,25 @@ def render(name, out, scale, samples):
     floor(rng)
     tape(rng)
     home = ROUTE["home"]
-    trail("out", ROUTE["points"][:home], view["light"], 1.0)
-    trail("back", ROUTE["points"][home:], view["light"] * 0.7, 1.04)
+    if view.get("rover"):
+        # The way out only, with the rover where it stops to turn back. Its light
+        # is 60 mm in front of the wheels. A flash at the end of the exposure
+        # freezes it, as a photographer would do.
+        trail("out", ROUTE["points"][:home], view["light"], 0.3)
+        (_, x0, y0), (_, x1, y1) = ROUTE["points"][home - 60], ROUTE["points"][home - 1]
+        heading = math.atan2(y1 - y0, x1 - x0)
+        spot = (x1 / 100 - 0.6 * math.cos(heading), y1 / 100 - 0.6 * math.sin(heading))
+        rover.build(spot, heading)
+        lamp = bpy.data.lights.new("flash", "AREA")
+        lamp.size, lamp.energy, lamp.color = 2.2, 125, (1, 0.97, 0.93)
+        lamp.spread = math.radians(44)
+        flash = bpy.data.objects.new("flash", lamp)
+        flash.location = (-7, 25, 6)
+        aim(flash, (*spot, 0.8))
+        scene.collection.objects.link(flash)
+    else:
+        trail("out", ROUTE["points"][:home], view["light"], 1.0)
+        trail("back", ROUTE["points"][home:], view["light"] * 0.7, 1.04)
 
     # One large soft light, high up behind the camera so the floor never glares.
     lamp = bpy.data.lights.new("key", "AREA")

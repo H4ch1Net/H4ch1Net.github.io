@@ -23,7 +23,7 @@ export const HERO = {
   // Non-breaking spaces keep the second sentence on one line.
   title: "I'm Mauro. I\u00a0build\u00a0software.",
   lede: "I'm a computer science student at California State University, San Bernardino, and I'm looking for software engineering roles.",
-  note: 'The green line is the route my rover code drives: out through six lanes, around an obstacle, then back the way it came. Recorded by running the program in a simulator.',
+  note: "My team's rover at the end of its sweep, modeled from photos of the real one. The green line is the route its code drives, recorded in a simulator.",
 }
 
 export const WORK = {

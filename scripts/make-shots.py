@@ -16,6 +16,7 @@ WIDTHS = (1600, 800)
 
 # Output name: capture, and the box to keep (left, top, right, bottom).
 SHOTS = {
+    "rover": ("rover.jpg", (330, 360, 1930, 1360)),
     "sentryd": ("sentryd.png", (0, 0, 2560, 1600)),
     "sentryd-card": ("sentryd.png", (478, 0, 2560, 1249)),
     "lunar-navigator": ("lunar-navigator.png", (0, 0, 2880, 1800)),

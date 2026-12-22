@@ -46,7 +46,7 @@ await draw(
 )
 for (const p of PROJECTS) {
   await draw(
-    `<div class="work"><h1>${p.name}</h1><p>${p.kind}</p><p class="site">h4ch1.net</p><img class="shot" src="${p.thumb ? `/work/${p.thumb.src}-1600` : '/render/hero-1800'}.webp"></div>`,
+    `<div class="work"><h1>${p.name}</h1><p>${p.kind}</p><p class="site">h4ch1.net</p><img class="shot" src="/work/${p.thumb.src}-1600.webp"></div>`,
     `public/cards/${p.id}.jpg`
   )
 }

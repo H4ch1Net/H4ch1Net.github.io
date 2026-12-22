@@ -37,7 +37,7 @@ test('projects have their own id, group, pictures, card, credit and source', () 
   assert.equal(new Set(PROJECTS.map(p => p.id)).size, PROJECTS.length)
   for (const p of PROJECTS) {
     assert.ok(['lead', 'ai', 'more'].includes(p.group), `${p.id}: group`)
-    assert.ok(p.map || p.shot, `${p.id} needs a picture at the top of its page`)
+    assert.ok(p.thumb && (p.map || p.shot), `${p.id} needs a thumb and a picture at the top of its page`)
     assert.ok(existsSync(`public/cards/${p.id}.jpg`), `${p.id} needs a card: run scripts/make-images.js`)
     assert.ok(p.credit && p.links.some(l => /source/i.test(l.label)), `${p.id}: credit and source`)
     for (const shot of [p.shot, p.thumb, p.extraShot].filter(Boolean)) {
@@ -56,13 +56,18 @@ test('projects built with AI say so, and the main three say how they were tested
     )
 })
 
-test('pictures inside a page exist and are described', () => {
-  for (const p of PROJECTS)
+test('pictures and clips inside a page exist and are described', () => {
+  for (const p of PROJECTS) {
+    for (const { clip } of p.sections.filter(s => s.clip)) {
+      assert.ok(clip.alt.length > 40, `${p.id}: ${clip.src} needs a real description`)
+      for (const type of ['mp4', 'webp']) assert.ok(existsSync(`public/work/${clip.src}.${type}`))
+    }
     for (const { photo } of p.sections.filter(s => s.photo)) {
       assert.ok(photo.alt.length > 40, `${p.id}: ${photo.name} needs a real description`)
       for (const w of photo.widths)
         for (const type of ['avif', 'webp']) assert.ok(existsSync(`public/render/${photo.name}-${w}.${type}`))
     }
+  }
 })
 
 test('competition tiers are ones the scale knows', () => {

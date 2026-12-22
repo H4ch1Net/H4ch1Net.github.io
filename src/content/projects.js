@@ -26,11 +26,27 @@ export const PROJECTS = [
     links: [{ label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/NCAS26-RedGiant-Jarvis' }],
     credit:
       'I wrote the code for the competition; a teammate handled design and math. AI later tidied it for GitHub and wrote the docs and the simulator.',
+    thumb: {
+      src: 'rover',
+      alt: 'The real rover on a red tablecloth: a white LEGO EV3 computer on top, two round sensor eyes in front, a wheel on each side and a gray claw held out to one side.',
+    },
     map: {
       alt: 'A map of the field from above. The rover drives six lanes from bottom to top, with a detour in the last one, then follows the same path back. Every second lane tilts away from the plan.',
       caption: 'One full run of the program in the simulator, seen from above.',
     },
     sections: [
+      {
+        title: 'On a real floor',
+        body: [
+          'An early version on a test drive, before it had the claw. It rolls over three rocks and keeps them inside the skirt of tank tread under its body.',
+        ],
+        clip: {
+          src: 'rover-drive',
+          width: 1120,
+          height: 700,
+          alt: 'The rover drives across a carpet and over three rocks in a row. The rocks end up inside the black skirt around its body.',
+        },
+      },
       {
         title: 'Driving straight',
         body: [
@@ -81,7 +97,10 @@ robot.drive(direction * speed, turn_rate)`,
             'The tape is a last resort',
             'Seeing blue makes the rover stop, back up and turn. The main loop is not told, so the rest of the sweep is off.',
           ],
-          ['The obstacle is not sensed', 'The detour is at a fixed place in the code.'],
+          [
+            'The obstacle is not sensed',
+            'The detour is at a fixed place in the code. The rover has a distance sensor on the front, but this program never reads it.',
+          ],
         ],
       },
       {

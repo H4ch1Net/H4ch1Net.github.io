@@ -294,6 +294,10 @@ a:hover {
   border-radius: var(--radius);
   background: var(--raised);
 }
+video.shot {
+  display: block;
+  height: auto;
+}
 .photo img {
   width: 100%;
   height: 100%;

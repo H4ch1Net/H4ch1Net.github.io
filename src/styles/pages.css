@@ -54,6 +54,9 @@
   font-size: 0.9375rem;
   line-height: 1.55;
 }
+.hero__note a {
+  white-space: nowrap;
+}
 
 .section {
   padding-block: var(--section);

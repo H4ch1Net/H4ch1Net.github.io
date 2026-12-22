@@ -29,12 +29,14 @@ Also look at the change at a desktop width and at about 390px.
 art/
   trace.py          runs the rover's program in its simulator and records where it goes
   route.json        that recording
-  route.py          the Blender scene: the route as a long-exposure photo
+  rover.py          a model of the rover, built from photos of the real one
+  route.py          the Blender scene: the rover and its route as a long-exposure photo
   develop.py        turns the renders into public/render/
 public/
   fonts/            woff2 files + OFL.txt
   render/           the pictures made by art/, AVIF with a WebP fallback
-  work/             project captures at 1600 and 800 pixels wide; `-card` ones are closer crops
+  work/             project captures at 1600 and 800 pixels wide (`-card` ones are closer crops), and the
+                    photo and clip of the real rover
   cards/            1200x630 link-preview images, one per page
 src/
   content/
@@ -79,6 +81,8 @@ the `CONTACT.resume` line in `Home.jsx` into a link to `/resume.pdf`.
 - Lead with software. The site is for software engineering roles; IT work is background, not the pitch.
 - Code shown on a page is copied exactly from the public repo it links to. Update it when that changes.
 - The rover's route comes from a simulator that was not checked against the real rover. Say so.
+- Photos and clips never show anyone's face. Remove sound and metadata before adding one:
+  `ffmpeg -i IN -an -map_metadata -1 -c:v libx264 -crf 27 -pix_fmt yuv420p -movflags +faststart OUT.mp4`
 - Project pictures are captures of the real programs. Do not replace them with mockups.
 - No em dashes in visible text (tested).
 - Never commit `job-hunter`'s `criteria.yaml` or any file containing personal pay floor / scoring
@@ -131,7 +135,7 @@ programs do the talking, and the type stays out of the way.
 pip install bpy==5.3.1 pillow
 python art/trace.py path/to/NCAS26-RedGiant-Jarvis   # only when the rover's program changes
 python art/route.py renders/ hero --scale 0.33       # quick look
-python art/route.py renders/                         # all four, about 6 minutes on 4 cores
+python art/route.py renders/                         # all four, about 7 minutes on 4 cores
 python art/develop.py renders/
 ```
 

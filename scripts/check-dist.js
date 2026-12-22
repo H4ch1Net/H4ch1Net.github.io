@@ -36,7 +36,7 @@ for (const [path, html] of pages) {
   if (/<script>|<script(?![^>]*(\ssrc=|ld\+json))/.test(html)) bad('has an inline script the policy blocks')
 
   const sources = [
-    ...all(html, /\s(?:href|src)="([^"]+)"/g),
+    ...all(html, /\s(?:href|src|poster)="([^"]+)"/g),
     ...all(html, /\ssrcSet="([^"]+)"/gi).flatMap(s => s.split(',').map(x => x.trim().split(' ')[0])),
     ...all(html, /property="og:image" content="https:\/\/h4ch1\.net([^"]+)"/g),
   ]

@@ -2,7 +2,7 @@
 
 My portfolio: **[h4ch1.net](https://h4ch1.net)**
 
-[![A glowing green line tracing a rover's route across a dark tiled floor, with the headline: I'm Mauro. I build software.](public/cards/home.jpg)](https://h4ch1.net)
+[![A LEGO rover on a dark floor with its route glowing green behind it, and the headline: I'm Mauro. I build software.](public/cards/home.jpg)](https://h4ch1.net)
 
 ## How it works
 
@@ -13,7 +13,8 @@ every page can be read without it.
 The picture on the home page is a render of real data. [`art/trace.py`](art/trace.py) runs the program
 from my [rover project](https://github.com/H4ch1Net/NCAS26-RedGiant-Jarvis) in its simulator and records
 where the rover goes. [`art/route.py`](art/route.py) then draws that route in Blender as a long-exposure
-photo: the line is brighter where the rover moves slowly.
+photo: the line is brighter where the rover moves slowly. The rover is modeled from photos of the real one
+in [`art/rover.py`](art/rover.py).
 
 | Path                      | What it is                                                       |
 | ------------------------- | ---------------------------------------------------------------- |
@@ -21,7 +22,7 @@ photo: the line is brighter where the rover moves slowly.
 | `src/site/`               | Page templates (JSX), rendered to HTML                           |
 | `src/client/main.js`      | All the browser code                                             |
 | `src/styles/`             | Plain CSS                                                        |
-| `art/`                    | Records the rover's route, renders it and exports the pictures   |
+| `art/`                    | Records the rover's route and renders it with the rover          |
 | `scripts/static-pages.js` | Vite plugin that renders the pages, sitemap and content policy   |
 | `scripts/check-dist.js`   | Checks the built pages for dead links, missing alt text and more |
 | `scripts/make-shots.py`   | Cuts the project captures to size                                |
