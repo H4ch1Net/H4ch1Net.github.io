@@ -69,8 +69,9 @@ const checks = {
     const { page, problems, close } = await open('/', { live: true })
     await page.waitForSelector('.stage canvas.is-live', { timeout: 20000 })
     await page.evaluate(() => scrollTo({ top: innerHeight * 2, behavior: 'instant' }))
-    await page.waitForSelector('.stage[data-step="4"]')
-    const press = name => page.getByRole('button', { name, exact: true }).click()
+    await page.waitForSelector('.stage[data-step="4"] .drive:not([inert])')
+    // With the keyboard: Playwright may scroll the page to click, and that moves the scene.
+    const press = name => page.getByRole('button', { name, exact: true }).press('Enter')
     await press('Right')
     for (let i = 0; i < 2; i++) await press('Forward')
     await page.getByText('Blue tape ahead. It stops here.').waitFor()
