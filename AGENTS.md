@@ -32,13 +32,12 @@ art/
   trace.py          runs the rover's program in its simulator and records where it goes
   route.json        that recording, with every turn made exact
   rover.py          a model of the rover, built from photos of the real one
-  web.py            packs that model for the browser: public/3d/rover.bin
+  web.py            packs that model for the browser: src/client/scene/rover.bin
   route.py          the Blender scene: the rover and its route on concrete, as a long-exposure photo
   develop.py        turns the renders into public/render/
 public/
   fonts/            woff2 files + OFL.txt
-  render/           the pictures made by art/, AVIF with a WebP fallback
-  3d/               the rover for the live scene
+  render/           the pictures made by art/, AVIF with a WebP fallback; `screen-light` is a screen's light on the floor
   medals/           a still of every badge
   work/             project captures at 1600 and 800 pixels wide (`-card` ones are closer crops), and the
                     photos and clips of the real rover; `loop-` ones are recordings of the apps
@@ -137,10 +136,12 @@ every project shows itself working. Movement is there to show how something work
 - Type: Archivo, a little wide, weight 600 for headings with tight tracking. Geist 400 for text. JetBrains
   Mono only for code and terminal text. Sentence case everywhere; no uppercase labels.
 - Structure comes from hairlines and space. Captures get a 1px border and a 10px radius, never a
-  colored frame, a tilt or a fake browser window.
+  colored frame, a tilt or a fake browser window. On phones the recordings show a closer crop, so they can be read.
 - Results are badges in the material they are named after: gold, platinum, bronze, diamond, steel. Run
   `scripts/make-medals.js` after adding one.
-- No drawn illustrations, mascots, novelty controls or jokes in the interface. No custom cursors, typed
+- One thing to play with: the visitor drives the rover at the end of the scene. It follows the program's own
+  rules (it saves its moves, stops at the tape and undoes them to go home).
+- No drawn illustrations, mascots, other novelty controls or jokes in the interface. No custom cursors, typed
   text, loading screens, particles or text that fades in block by block.
 - Text must pass WCAG AA. Status is never shown by color alone.
 
@@ -169,7 +170,9 @@ Frame new views so the place where text goes is bare floor, then darken it with 
   scrolls normally; the scroll position only decides what the scene shows.
 - With `prefers-reduced-motion`, data saving, no WebGL2 or no JavaScript, visitors get the renders, stills
   and charts in their final state, and none of the scene is downloaded. `scripts/smoke.js` checks this.
-- The scene stops when it is off screen or the tab is hidden, and draws fewer pixels on slow devices.
+- The scene stops when it is off screen, the tab is hidden or nothing in it moves, and draws fewer pixels on
+  slow devices. Without a graphics chip, or if the browser takes the graphics away, the picture comes back.
+  To see the scene in a headless browser, do what `graphics` in `scripts/smoke.js` does.
 - Pages must work without JavaScript. Controls that need it start `hidden`.
 - Default to zero new dependencies. Prefer a small hand-written function over a library.
 - No inline scripts. The content policy blocks them.

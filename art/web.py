@@ -2,7 +2,7 @@
 
     python art/web.py
 
-Writes public/3d/rover.bin, gzipped: a line of JSON, then the numbers of every
+Writes src/client/scene/rover.bin, gzipped: a line of JSON, then the numbers of every
 mesh. src/client/scene/model.js reads it. Each wheel is its own group, so it can
 turn. How much light reaches each point, and the floor around the rover, is
 worked out here once, with Cycles.
@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import rover as model  # noqa: E402
 
-OUT = HERE.parent / "public" / "3d" / "rover.bin"
+OUT = HERE.parent / "src" / "client" / "scene" / "rover.bin"
 STEP = 0.02  # mm: positions are saved as whole numbers of this
 SHADE, REACH = 96, 320  # points along each side of the floor's shade map, and its half width in mm
 

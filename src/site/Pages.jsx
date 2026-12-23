@@ -27,9 +27,9 @@ export function ProjectPage({ project: p }) {
         </p>
       </header>
 
-      <div className={`wrap project__open${p.loop ? ` screen--${p.loop.glow}` : ''}`}>
+      <div className="wrap project__open">
         {opener ? (
-          <Clip {...opener} morph={p.id} />
+          <Clip {...opener} glow={undefined} morph={p.id} />
         ) : (
           <figure>
             <Shot shot={p.shot} sizes="(min-width: 1340px) 820px, 94vw" eager />

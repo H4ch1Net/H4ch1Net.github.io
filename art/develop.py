@@ -15,6 +15,7 @@ WIDTHS = {
     "hero-phone": (1170, 780),
     "home": (2400, 1800, 1200),
 }
+FLOOR = 0.497  # in the "screen" picture, the floor starts this far down
 
 
 def develop(photo):
@@ -31,7 +32,13 @@ def develop(photo):
 
 def main(renders, *names):
     OUT.mkdir(parents=True, exist_ok=True)
-    for name in names or WIDTHS:
+    for name in names or (*WIDTHS, "screen"):
+        if name == "screen":  # only its light on the floor, in gray: the page adds the color
+            photo = Image.open(renders / "screen.png").convert("L")
+            photo = photo.crop((0, round(photo.height * FLOOR), photo.width, photo.height))
+            photo = photo.resize((1200, round(photo.height * 1200 / photo.width)), Image.LANCZOS)
+            photo.save(OUT / "screen-light.webp", quality=82, method=6)
+            continue
         widths = WIDTHS[name]
         photo = develop(Image.open(renders / f"{name}.png").convert("RGB"))
         for width in widths:

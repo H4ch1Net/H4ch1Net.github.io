@@ -42,7 +42,7 @@ async function draw(body, file) {
 
 await mkdir('public/cards', { recursive: true })
 await draw(
-  `<img class="back" src="/render/hero-1200.webp"><div class="shade"></div><h1>${HERO.title}</h1>`,
+  `<img class="back" src="/render/hero-1200.webp"><div class="shade"></div><h1>${HERO.title[0]}<br>${HERO.title.slice(1).join(' ')}</h1>`,
   'public/cards/home.jpg'
 )
 for (const p of PROJECTS) {

@@ -40,8 +40,8 @@ for (const { src, size, data } of found.values()) {
       Object.assign(el.dataset, data)
       Object.assign(el.style, {
         position: 'fixed',
-        top: '200px',
-        left: '400px',
+        top: '620px', // below the light, which stands where the visitor's pointer would
+        left: '620px',
         width: `${size}px`,
         height: `${size}px`,
       })

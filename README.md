@@ -13,12 +13,13 @@ read without JavaScript.
 The picture on the home page is a render of real data. [`art/trace.py`](art/trace.py) runs the program
 from my [rover project](https://github.com/H4ch1Net/NCAS26-RedGiant-Jarvis) in its simulator and records
 where the rover goes. [`art/route.py`](art/route.py) then draws that route in Blender as a long-exposure
-photo: the line is brighter where the rover moves slowly. The rover is modeled from photos of the real one
+photo. The rover is modeled from photos of the real one
 in [`art/rover.py`](art/rover.py).
 
 A live version then takes over from the picture. [`src/client/scene/`](src/client/scene) draws the same rover
-and floor with WebGL2, about 20 kB of code in all and no 3D library, and drives it home as you scroll by undoing its
-list of moves, the way the real program does. Visitors who ask for less motion get the picture.
+and floor with WebGL2 and no 3D library. Scrolling plays the whole run: out along the route, then home by undoing its
+list of moves, the way the real program does. After that you can drive it yourself. Visitors who ask for less
+motion, or whose device has no graphics chip, get the picture.
 
 | Path                      | What it is                                                       |
 | ------------------------- | ---------------------------------------------------------------- |

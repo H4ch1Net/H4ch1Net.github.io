@@ -62,6 +62,17 @@ VIEWS = {
         home=True,
         lamps=0.5,
     ),
+    # A white screen standing on the floor, for the light under the recordings.
+    "screen": dict(
+        size=(2000, 1500),
+        camera=(0, -60, 19),
+        target=(0, 0, 0),
+        focus=(0, -4, 0),
+        lens=78,
+        stop=4,
+        screen=(16, 10),
+        lamps=0,
+    ),
 }
 
 # Where each light is, seen from the camera: distance past the subject, to its
@@ -253,6 +264,17 @@ def trail(name, points, brightness, height, radius=0.017, sides=8):
     add(name, mesh, m)
 
 
+def glowing():
+    m = bpy.data.materials.new("screen")
+    m.use_nodes = True
+    nodes, links = m.node_tree.nodes, m.node_tree.links
+    nodes.clear()
+    light, out = nodes.new("ShaderNodeEmission"), nodes.new("ShaderNodeOutputMaterial")
+    light.inputs["Strength"].default_value = 3
+    links.new(light.outputs["Emission"], out.inputs["Surface"])
+    return m
+
+
 def aim(o, target):
     o.rotation_euler = (Vector(target) - o.location).to_track_quat("-Z", "Y").to_euler()
 
@@ -263,25 +285,28 @@ def render(name, out, scale, samples):
     scene = bpy.context.scene
     rng = random.Random(3)
     floor()
-    tape(rng)
     home = ROUTE["home"]
-    if view.get("rover"):
+    if view.get("screen"):
+        wide, high = view["screen"]
+        bpy.ops.mesh.primitive_plane_add(location=(0, 0, high / 2 + 0.15), rotation=(math.pi / 2, 0, 0))
+        plane = bpy.context.object
+        plane.scale = (wide / 2, high / 2, 1)
+        plane.data.materials.append(glowing())
+        focus = view["focus"]
+    elif view.get("rover"):
+        tape(rng)
         # The way out only, with the rover where it stops to turn back, or at home
-        # again. Its light is 60 mm in front of the wheels. A flash at the end of
-        # the exposure freezes it, as a photographer would do.
+        # again. A flash at the end of the exposure freezes it, as a photographer
+        # would do.
         trail("out", ROUTE["points"][:home], view["light"], 0.3)
         ends = (60, 0) if view.get("home") else (home - 60, home - 1)
         (_, x0, y0), (_, x1, y1) = (ROUTE["points"][i] for i in ends)
         if view.get("home"):  # it backs up to where it started, so it faces the field
             x0, y0 = 2 * x1 - x0, 2 * y1 - y0
         heading = math.atan2(y1 - y0, x1 - x0)
-        spot = (x1 / 100 - 0.6 * math.cos(heading), y1 / 100 - 0.6 * math.sin(heading))
+        spot = (x1 / 100, y1 / 100)
         rover.build(spot, heading)
         focus = (*spot, 0.7)
-    else:
-        trail("out", ROUTE["points"][:home], view["light"], 1.0)
-        trail("back", ROUTE["points"][home:], view["light"] * 0.7, 1.04)
-        focus = view["focus"]
 
     ahead = Vector(focus) - Vector(view["camera"])
     ahead = Vector((ahead.x, ahead.y, 0)).normalized()

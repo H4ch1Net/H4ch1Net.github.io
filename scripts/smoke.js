@@ -12,9 +12,19 @@ const { chromium } = createRequire(import.meta.url)('playwright')
 const server = await preview({ preview: { port: 4197 }, logLevel: 'error' })
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 
+/** The scene is not drawn without a graphics chip. There is none here, so say that there is, or not. */
+function graphics(chip) {
+  const get = HTMLCanvasElement.prototype.getContext
+  HTMLCanvasElement.prototype.getContext = function (kind, options) {
+    if (options?.failIfMajorPerformanceCaveat && !chip) return null
+    return get.call(this, kind, options && { ...options, failIfMajorPerformanceCaveat: false })
+  }
+}
+
 /** Open a page and report the problems it had and the files it asked for. */
-async function open(path, options = {}) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...options })
+async function open(path, { live, ...options } = {}) {
+  const context = await browser.newContext({ viewport: { width: 960, height: 540 }, ...options })
+  if (options.javaScriptEnabled !== false) await context.addInitScript(graphics, !!live)
   const page = await context.newPage()
   const problems = []
   const files = []
@@ -45,18 +55,40 @@ const colors = (page, selector) =>
 
 const checks = {
   async 'the home page plays its scene and badges'() {
-    const { page, problems, close } = await open('/')
+    const { page, problems, close } = await open('/', { live: true })
     await page.waitForSelector('.stage canvas.is-live', { timeout: 20000 })
     assert.ok((await colors(page, '.stage__pin > canvas')) > 50, 'the scene is blank')
     await page.waitForSelector('.proof .medal canvas')
     assert.ok((await colors(page, '.proof .medal canvas')) > 20, 'the badges are blank')
-    await page.evaluate(() => scrollTo({ top: innerHeight * 3, behavior: 'instant' }))
+    await page.evaluate(() => scrollTo({ top: innerHeight * 1.4, behavior: 'instant' }))
     await page.waitForSelector('.stage[data-step="3"]')
     assert.deepEqual(problems, [])
     await close()
   },
+  async 'the rover can be driven, stops at the tape and goes home'() {
+    const { page, problems, close } = await open('/', { live: true })
+    await page.waitForSelector('.stage canvas.is-live', { timeout: 20000 })
+    await page.evaluate(() => scrollTo({ top: innerHeight * 2, behavior: 'instant' }))
+    await page.waitForSelector('.stage[data-step="4"]')
+    const press = name => page.getByRole('button', { name, exact: true }).click()
+    await press('Right')
+    for (let i = 0; i < 2; i++) await press('Forward')
+    await page.getByText('Blue tape ahead. It stops here.').waitFor()
+    await press('Go home')
+    await page.waitForFunction(() => !document.querySelector('.moves li'))
+    assert.deepEqual(problems, [])
+    await close()
+  },
+  async 'without a graphics chip the picture stays'() {
+    const { page, problems, close } = await open('/')
+    await page.waitForLoadState('networkidle')
+    assert.equal(await page.locator('.stage canvas.is-live').count(), 0)
+    assert.ok(await page.locator('.stage .photo img').isVisible())
+    assert.deepEqual(problems, [])
+    await close()
+  },
   async 'the rover page plays its run'() {
-    const { page, problems, close } = await open('/work/rover/')
+    const { page, problems, close } = await open('/work/rover/', { live: true })
     await page.locator('.run').scrollIntoViewIfNeeded()
     await page.waitForSelector('.run.is-live', { timeout: 20000 })
     assert.ok((await colors(page, '.run canvas')) > 50, 'the run is blank')
@@ -70,7 +102,7 @@ const checks = {
       const { page, problems, files, close } = await open(path, { reducedMotion: 'reduce' })
       await page.waitForLoadState('networkidle')
       assert.deepEqual(
-        files.filter(f => /rover\.bin|hero-.*js|viewer|medals.*js|\.mp4/.test(f)),
+        files.filter(f => /rover-.*bin|hero-.*js|viewer|medals.*js|\.mp4/.test(f)),
         [],
         path
       )

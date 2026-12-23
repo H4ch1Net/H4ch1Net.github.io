@@ -1,4 +1,5 @@
-// Reads public/3d/rover.bin, written by art/web.py.
+// Reads rover.bin, written by art/web.py.
+import file from './rover.bin?url'
 
 async function unpack(response) {
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
@@ -6,16 +7,16 @@ async function unpack(response) {
 }
 
 export async function loadRover(gl, attribute) {
-  const response = await fetch('/3d/rover.bin')
+  const response = await fetch(file)
   if (!response.ok) throw new Error(`rover.bin: ${response.status}`)
-  const file = await unpack(response)
-  const bytes = new Uint8Array(file)
+  const data = await unpack(response)
+  const bytes = new Uint8Array(data)
   const end = bytes.indexOf(10)
   const head = JSON.parse(new TextDecoder().decode(bytes.subarray(0, end)))
   let at = end + 1
   const take = (Type, count) => {
     const size = count * Type.BYTES_PER_ELEMENT
-    const part = new Type(file.slice(at, at + size))
+    const part = new Type(data.slice(at, at + size))
     at += size
     return part
   }

@@ -20,8 +20,7 @@ export const META = {
 }
 
 export const HERO = {
-  // Non-breaking spaces keep the second sentence on one line.
-  title: "I'm Mauro. I\u00a0build\u00a0software.",
+  title: ["I'm Mauro.", 'I build', 'software.'],
   lede: "Computer science student at Cal State San Bernardino, graduating in 2029. I'm looking for software engineering roles.",
   stack: ['Python', 'JavaScript', 'React', 'FastAPI', 'SQL'],
 }
@@ -32,11 +31,22 @@ export const STORY = {
   steps: [
     [
       'No camera. No GPS.',
-      "This is my team's rover, and the green line is its route. It counts wheel turns, reads a gyro and watches the color of the floor.",
+      "This is my team's rover, and the green line is its planned route. It counts wheel turns, reads a gyro and watches the color of the floor.",
     ],
     ['It saves every move.', 'Each drive and each turn goes on a list.'],
     ['To get home, it undoes them.', 'Last move first, with left and right swapped.'],
+    ['Your turn.', 'Drive it around. Go home undoes your moves the same way.'],
   ],
+  drive: {
+    label: 'Drive the rover',
+    note: "An animation of the program's logic.",
+    buttons: [
+      ['turnL', 'Left'],
+      ['drive', 'Forward'],
+      ['turnR', 'Right'],
+      ['home', 'Go home'],
+    ],
+  },
 }
 
 export const WORK = {
@@ -102,7 +112,7 @@ export const RESULTS = {
   league: 'National Cyber League, five seasons',
   page: {
     title: 'Results and certifications',
-    lede: 'Security competitions since 2022, and the certifications I hold or am working on. Each Verify link opens the official record.',
+    lede: 'Security competitions since 2022, and the certifications I hold or am working on. Each Verify link opens the official record. The badges are drawn for this site.',
   },
 }
 
@@ -126,15 +136,14 @@ export const HONORS = [
   {
     id: 'ncl-top-3',
     medal: { mark: 'TOP|3%', metal: 'diamond', shape: 'gem' },
-    short: ['Top 3%, team', 'National Cyber League'],
+    short: ['Top 3%, team', 'National Cyber League, Fall 2024'],
     title: 'National Cyber League, Fall 2024',
     detail: 'Diamond tier in the team game.',
     verify: 'https://cyberskyline.com/verify/8N631HG39DG2',
   },
 ]
 
-// Tiers from lowest to highest, as the National Cyber League ranks them.
-export const TIERS = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond']
+// The National Cyber League's tiers, from lowest to highest.
 const TIER_MEDALS = {
   Bronze: { mark: 'B', metal: 'bronze', shape: 'hex' },
   Silver: { mark: 'S', metal: 'platinum', shape: 'hex' },

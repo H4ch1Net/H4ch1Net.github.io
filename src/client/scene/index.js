@@ -1,14 +1,14 @@
 // The live scene: the rover on its field, drawn with WebGL2 and no library.
 // createScene() resolves once everything is ready; draw(state) then draws one
 // frame. art/route.py is the same scene as a Blender render.
-import { add, axle, cross, lookAt, multiply, place, program, project, sub, texture, unit } from './gl.js'
+import { add, axle, cross, lookAt, multiply, place, program, project, ready, sub, texture, unit } from './gl.js'
 import { loadRover } from './model.js'
 import * as source from './shaders.js'
 
 const TAPE = [-2.2, -2.2, 38.7, 17.2]
+const ZONE = [12.5, 14.3, 23.5, 16.6] // jarvis.py: tiles 3 and 4, upper half
 const GREEN = [0.004, 0.8, 0.2]
 const GLOW = { west: -6, south: -6, width: 48, height: 28, scale: 16 } // the glow map
-const AHEAD = 0.6 // the light sits this far in front of the wheels
 
 // As in art/route.py, seen from the camera of the main picture: past the
 // subject, to its left, above it; then width, height, power and color.
@@ -36,47 +36,47 @@ function lampsAround(focus) {
   return Object.fromEntries(Object.entries(all).map(([k, v]) => [`lamp${k[0].toUpperCase()}${k.slice(1)}[0]`, v]))
 }
 
-/**
- * The line itself, from poses that are `tick` seconds apart: x, y, distance and
- * brightness. As in a long exposure, it is brighter where the rover goes slowly.
- */
-export function lightPath(poses, tick) {
-  const points = []
-  let along = 0
-  let slow = 1.6
-  for (const { x, y, heading } of poses) {
-    const p = [x + Math.cos(heading) * AHEAD, y + Math.sin(heading) * AHEAD]
-    const last = points.at(-1)
-    const step = last ? Math.hypot(p[0] - last[0], p[1] - last[1]) : 0
-    slow += (Math.min(2.6, Math.max(0.8, 3 / Math.max(step / tick, 0.6))) - slow) * 0.12
-    if (last && step < 0.012) continue
-    along += step
-    points.push([...p, along, slow])
-  }
-  return points
-}
-
+/** A ribbon along the line. `way` is its direction, longer where it turns a corner. */
 function lineMesh(gl, points, attribute) {
   const data = []
   const order = []
-  points.forEach((p, i) => {
-    const [a, b] = [points[Math.max(0, i - 1)], points[Math.min(points.length - 1, i + 1)]]
-    const way = unit([b[0] - a[0], b[1] - a[1]])
+  let rows = 0
+  const row = (p, way) => {
     for (const side of [-1, 0, 1]) data.push(...p, ...way, side)
-    if (i) for (const k of [0, 1]) order.push(...[-3, -2, 0, -2, 1, 0].map(o => i * 3 + k + o))
+    if (rows++) for (const k of [0, 1]) order.push(...[-3, -2, 0, -2, 1, 0].map(o => (rows - 1) * 3 + k + o))
+  }
+  const toward = (a, b) => a && b && unit([b[0] - a[0], b[1] - a[1]])
+  points.forEach((p, i) => {
+    const [before, after] = [toward(points[i - 1], p), toward(p, points[i + 1])]
+    const [a, b] = [before ?? after, after ?? before]
+    if (a[0] * b[0] + a[1] * b[1] < -0.5) return (row(p, a), row(p, b)) // straight back
+    const way = unit([a[0] + b[0], a[1] + b[1]])
+    const longer = 1 / (way[0] * a[0] + way[1] * a[1])
+    row(
+      p,
+      way.map(v => v * longer)
+    )
   })
   const array = gl.createVertexArray()
+  const buffers = [gl.createBuffer(), gl.createBuffer()]
   gl.bindVertexArray(array)
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffers[0])
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW)
   gl.enableVertexAttribArray(attribute('place_'))
   gl.vertexAttribPointer(attribute('place_'), 4, gl.FLOAT, false, 28, 0)
   gl.enableVertexAttribArray(attribute('way'))
   gl.vertexAttribPointer(attribute('way'), 3, gl.FLOAT, false, 28, 16)
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer())
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers[1])
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(order), gl.STATIC_DRAW)
   gl.bindVertexArray(null)
-  return { array, count: order.length }
+  return {
+    array,
+    count: order.length,
+    remove() {
+      gl.deleteVertexArray(array)
+      buffers.forEach(b => gl.deleteBuffer(b))
+    },
+  }
 }
 
 /** For every spot of the field: how far the line is, and which part of it. */
@@ -115,19 +115,14 @@ function glowMap(points) {
   return { width: w, height: h, data }
 }
 
-/** Fewer points where the line is straight, for the glow map. */
-function sparse(points) {
-  return points.filter((p, i) => {
-    if (i === 0 || i === points.length - 1) return true
-    const [a, b] = [points[i - 1], points[i + 1]]
-    const bend = Math.abs((p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0]))
-    return bend > 1e-6 || Math.abs(p[3] - a[3]) > 0.02
-  })
-}
-
 export async function createScene(canvas, points) {
-  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' })
-  if (!gl) throw new Error('no WebGL2')
+  const gl = canvas.getContext('webgl2', {
+    antialias: true,
+    alpha: false,
+    powerPreference: 'high-performance',
+    failIfMajorPerformanceCaveat: true, // no graphics card: the photo is better
+  })
+  if (!gl) throw new Error('no fast WebGL2')
 
   const programs = {
     rover: program(gl, source.roverVertex, source.roverFragment),
@@ -136,7 +131,7 @@ export async function createScene(canvas, points) {
     concrete: program(gl, source.copyVertex, source.concreteFragment),
   }
   const model = await loadRover(gl, name => programs.rover.attribute(name))
-  Object.values(programs).forEach(p => p.check())
+  await ready(gl, Object.values(programs))
 
   // One square, used for the floor and for drawing the concrete.
   const square = gl.createBuffer()
@@ -154,8 +149,9 @@ export async function createScene(canvas, points) {
   const quads = { floor: quad('floor'), concrete: quad('concrete') }
   gl.bindBuffer(gl.ARRAY_BUFFER, null)
 
-  const line = lineMesh(gl, points, name => programs.line.attribute(name))
-  const map = glowMap(sparse(points))
+  let line = lineMesh(gl, points, name => programs.line.attribute(name))
+  const maps = new WeakMap([[points, glowMap(points)]])
+  const map = maps.get(points)
   const half = { inside: gl.RGBA16F, type: gl.FLOAT }
   const textures = [
     texture(gl, { ...map, ...half }),
@@ -185,6 +181,19 @@ export async function createScene(canvas, points) {
   gl.generateMipmap(gl.TEXTURE_2D)
   const sharper = gl.getExtension('EXT_texture_filter_anisotropic')
   if (sharper) gl.texParameteri(gl.TEXTURE_2D, sharper.TEXTURE_MAX_ANISOTROPY_EXT, 8)
+
+  /** Draw another line from now on. */
+  function setLine(points) {
+    line.remove()
+    line = lineMesh(gl, points, name => programs.line.attribute(name))
+    if (!maps.has(points)) maps.set(points, glowMap(points))
+    const { width, height, data } = maps.get(points)
+    for (const i of [GLOW_MAP, ALONG_MAP]) {
+      gl.activeTexture(gl.TEXTURE0 + i)
+      gl.bindTexture(gl.TEXTURE_2D, textures[i])
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, height, gl.RGBA, gl.FLOAT, data)
+    }
+  }
 
   // The rover upside down, at half size, for the floor to mirror.
   const depth = gl.createRenderbuffer()
@@ -235,7 +244,8 @@ export async function createScene(canvas, points) {
    * shift (where the target lands, from -1 to 1). head: how far along the line
    * the light has got. ghost: how bright the rest of it is. pulse: where a
    * brighter wave is. lamps: from 0, dark, to 1. sky: even light from above.
-   * polish: how much the floor mirrors.
+   * polish: how much the floor mirrors. chart: how much the floor is a map.
+   * lift: how high above the floor the line is.
    */
   function draw({
     camera,
@@ -246,10 +256,12 @@ export async function createScene(canvas, points) {
     lamps,
     sky,
     polish,
+    chart,
     fade,
     soften,
     width,
     sensor = 1,
+    lift = 0.3,
     exposure = 1,
   }) {
     const { eye, target, lens, shift } = camera
@@ -302,6 +314,8 @@ export async function createScene(canvas, points) {
       shadeMap: SHADE,
       mirrorMap: MIRROR,
       tape: TAPE,
+      zone: ZONE,
+      chart,
       rover: [rover.x, rover.y, Math.cos(rover.heading), Math.sin(rover.heading)],
       screen: [canvas.width, canvas.height],
       reach: model.shade.reach,
@@ -325,6 +339,7 @@ export async function createScene(canvas, points) {
       soften,
       width: 0.03 * width,
       strength: 0.5,
+      lift,
       lens,
       screen: [canvas.width, canvas.height],
     })
@@ -332,5 +347,5 @@ export async function createScene(canvas, points) {
     gl.depthMask(true)
   }
 
-  return { draw, resize, lost: () => gl.isContextLost(), canvas }
+  return { draw, resize, setLine }
 }

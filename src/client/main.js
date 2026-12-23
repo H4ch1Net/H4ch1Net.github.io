@@ -53,6 +53,26 @@ for (const video of document.querySelectorAll('.clip video')) {
   ).observe(video)
 }
 
+/* The light a recording throws on the floor: the same picture, upside down. */
+for (const box of still ? [] : document.querySelectorAll('.spill')) {
+  const video = box.parentElement.querySelector('video')
+  const canvas = document.createElement('canvas')
+  canvas.width = 32
+  canvas.height = 20
+  const picture = canvas.getContext('2d')
+  picture.setTransform(1, 0, 0, -1, 0, 20)
+  box.append(canvas)
+  const draw = () => picture.drawImage(video, 0, 0, 32, 20)
+  let timer
+  video.addEventListener('playing', () => {
+    clearInterval(timer)
+    timer = setInterval(draw, 120)
+    draw()
+    canvas.classList.add('is-live')
+  })
+  video.addEventListener('pause', () => clearInterval(timer))
+}
+
 /* Charts that run once, when they are first seen ------------------------ */
 
 const reveal = new IntersectionObserver(
@@ -70,19 +90,44 @@ for (const el of document.querySelectorAll('[data-reveal]')) reveal.observe(el)
 /* The live scene and the badges ----------------------------------------- */
 
 const stage = document.querySelector('.stage')
-const short = !matchMedia('(min-height: 540px)').matches
+// As in styles/pages.css, which makes the page longer for the scene.
+const room = matchMedia('(min-height: 540px) and (prefers-reduced-motion: no-preference)')
+
+/** Swap the scene for the photo, or back, without moving what is being read. */
+function rest(on) {
+  if (stage.classList.contains('is-still') === on) return
+  const next = stage.nextElementSibling
+  const before = next.getBoundingClientRect().top
+  stage.classList.toggle('is-still', on)
+  if (scrollY && before < innerHeight / 2) {
+    scrollBy({ top: next.getBoundingClientRect().top - before, behavior: 'instant' })
+  } else if (scrollY && on) scrollTo({ top: 0, behavior: 'instant' })
+  if (!on) return
+  stage.dataset.step = 0
+  stage.querySelector('canvas').classList.remove('is-live')
+  stage.querySelector('.field').removeAttribute('style')
+  const words = stage.querySelector('.stage__first')
+  words.removeAttribute('style')
+  words.inert = false
+}
 
 if (stage) {
-  // Without the scene the photo stays, and the page is as short as it looks.
-  const giveUp = () => stage.classList.add('is-still')
-  if (still || short) giveUp()
-  else
-    import('./scene/hero.js')
-      .then(({ startHero }) => startHero(stage))
-      .catch(error => {
-        giveUp()
-        console.info('The live scene is off:', error.message)
-      })
+  let scene
+  let broken = navigator.connection?.saveData
+  const start = async () => {
+    rest(broken || !room.matches)
+    if (broken || !room.matches) return (await scene)?.turn(false)
+    const lost = () => rest((broken = true))
+    try {
+      scene ??= import('./scene/hero.js').then(({ startHero }) => startHero(stage, lost))
+      ;(await scene).turn(!broken && room.matches)
+    } catch (error) {
+      rest((broken = true))
+      console.info('The live scene is off:', error.message)
+    }
+  }
+  start()
+  room.addEventListener('change', start)
 }
 
 const run = document.querySelector('[data-run]')

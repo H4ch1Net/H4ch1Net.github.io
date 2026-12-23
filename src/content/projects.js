@@ -36,7 +36,7 @@ export const PROJECTS = [
       ],
     ],
     intro:
-      'It drives six lanes, goes around an obstacle zone, stays inside the blue tape and comes back. All it knows is how far its wheels have turned, which way the gyro says it points, and the color of the floor.',
+      'It drives six lanes, goes around an obstacle zone, stops if it sees the blue tape, then backs its way home. All it knows is how far its wheels have turned, which way the gyro says it points, and the color of the floor.',
     stack: ['Python', 'MicroPython', 'Pybricks', 'LEGO EV3'],
     links: [{ label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/NCAS26-RedGiant-Jarvis' }],
     credit:
@@ -61,13 +61,13 @@ export const PROJECTS = [
         wide: true,
         viewer: true,
         body: [
-          'Out, around the obstacle zone, and home again. The real rover kept close to this route. Drag to look around.',
+          'Out, around the obstacle zone, and home again. By eye, the real rover stayed close to this route. Drag to look around.',
         ],
       },
       {
         title: 'Staying inside',
         body: [
-          'A color sensor hangs in front of the right wheel and looks at the floor. One reading is not enough, because a scuff can look blue for a moment. The rover stops after two in a row, which takes about 40 milliseconds.',
+          'A color sensor hangs in front of the right wheel and looks at the floor. One reading is not enough, because a scuff can look blue for a moment. The rover stops after two in a row, about 20 milliseconds apart.',
         ],
         code: `def edge_color_seen(state):
     c = color.color()
@@ -93,14 +93,14 @@ export const PROJECTS = [
       {
         title: 'Turning too far, then back',
         body: [
-          'The motors brake when the gyro reaches the target, but the rover is still moving and swings a few degrees past it. So every turn has a second pass: wait until it is still, read the gyro again, and nudge it back at low speed until it is within 2 degrees.',
+          'The motors brake within 2 degrees of the target, but the rover is still moving and can swing past it. So every turn ends with a check: wait 200 milliseconds, read the gyro again, and if it is more than 2 degrees off, nudge it back slowly.',
         ],
         clips: [
           {
             src: 'rover-turn',
             alt: 'The rover turns around on the spot, stops, and turns back a little. Two lines drawn on the floor show its heading before and after.',
             caption:
-              'The end is slowed down. Amber is where the turn stopped, white is after the correction. Both are measured from the video.',
+              'Turning around in a test run, slowed down at the end. Amber is where the turn stopped, white is after the correction. Both are measured from the video.',
           },
         ],
         code: `# Fine-tune correction pass
@@ -123,7 +123,7 @@ while abs(gyro.angle() - target) > TURN_TOL:
       {
         title: 'Driving straight',
         body: [
-          'Two motors never turn at exactly the same speed, so a rover left alone drifts to one side. About 50 times a second, this loop compares the gyro with the heading it started on and steers back toward it. It ignores errors under 0.8 degrees, so it does not wobble over sensor noise.',
+          'Two motors never turn at exactly the same speed, so a rover left alone drifts to one side. Up to 50 times a second, this loop compares the gyro with the heading it started on and steers back toward it. The gyro reports whole degrees, so 1 degree is the smallest error it can correct.',
         ],
         code: `err = gyro.angle() - target_heading
 if abs(err) < HEADING_DEADBAND:
@@ -136,7 +136,7 @@ robot.drive(direction * speed, turn_rate)`,
       {
         title: 'Getting home',
         body: [
-          'Every move goes on a list as it happens. A drive is saved as the distance the wheels covered, not the distance that was asked for, so the list is still right if the tape cuts a lane short. The way back is that list in reverse, with left and right swapped.',
+          'Every move goes on a list as it happens. A drive is saved as the distance the wheels covered, not the distance that was asked for, so the list is still right if the tape cuts a lane short. The way back is that list in reverse, with left and right swapped and every drive negative, so the rover backs up the whole way.',
         ],
         code: `def invert_move(move):
     kind, val = move
@@ -187,6 +187,14 @@ robot.drive(direction * speed, turn_rate)`,
           [
             'Plan again after an edge',
             'Seeing blue makes the rover stop, back up and turn, but the main loop is not told. The rest of the sweep should be planned again from there.',
+          ],
+          [
+            'Watch the tape on the way home',
+            'The color sensor is only checked on the way out. Coming back, the rover trusts its list.',
+          ],
+          [
+            'Fix a setting that does nothing',
+            'The steering ignores errors under 0.8 degrees, but the gyro only reports whole degrees. The limit has to be above 1 to have any effect.',
           ],
           [
             'Sense the obstacle',

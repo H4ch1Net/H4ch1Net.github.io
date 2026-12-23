@@ -73,6 +73,7 @@ export function program(gl, vertex, fragment) {
       const logs = gl.getAttachedShaders(made).map(s => gl.getShaderInfoLog(s))
       throw new Error(logs.join('\n') || gl.getProgramInfoLog(made))
     },
+    is: status => gl.getProgramParameter(made, status),
     attribute: name => gl.getAttribLocation(made, name),
     use(values) {
       gl.useProgram(made)
@@ -89,6 +90,13 @@ export function program(gl, vertex, fragment) {
       }
     },
   }
+}
+
+/** Waits until the driver has compiled every program, without holding up the page. */
+export async function ready(gl, programs) {
+  const { COMPLETION_STATUS_KHR: done } = gl.getExtension('KHR_parallel_shader_compile') ?? {}
+  while (done && !programs.every(p => p.is(done))) await new Promise(requestAnimationFrame)
+  programs.forEach(p => p.check())
 }
 
 /** From numbers (width, height, data) or from a picture. */

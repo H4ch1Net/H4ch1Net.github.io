@@ -10,8 +10,7 @@ rover has no momentum, so each turn stops short and the error adds up, which the
 real rover's correction pass takes care of.
 
 Writes the moves to src/content/route.json for the live scene and the map, and
-the path of a light fixed 60 mm in front of the wheels to art/route.json for the
-renders.
+the path of the point between the wheels to art/route.json for the renders.
 """
 
 import json
@@ -20,7 +19,6 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-LIGHT_AHEAD = 60  # mm
 TICK = 0.02  # seconds, the same as the program's loop
 TURN_RATE = 150  # degrees a second
 
@@ -67,9 +65,8 @@ def main(repo):
     back = replay([undo(move) for move in reversed(moves)], out[-1])
 
     points, home = [], 0
-    for i, (t, x, y, heading) in enumerate(out + back):
-        turn = math.radians(heading)
-        spot = (t, x + LIGHT_AHEAD * math.cos(turn), y + LIGHT_AHEAD * math.sin(turn))
+    for i, (t, x, y, _) in enumerate(out + back):
+        spot = (t, x, y)
         if i == len(out):
             home = len(points)
         if not points or math.hypot(spot[1] - points[-1][1], spot[2] - points[-1][2]) >= 8:

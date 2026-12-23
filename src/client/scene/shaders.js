@@ -46,7 +46,7 @@ vec3 soft(vec3 p, vec3 n) {
 
 // The line: how bright it is at a point of the route.
 float lit(float along, float slow) {
-  float on = smoothstep(head + 0.05, head - 0.05, along);
+  float on = 1. - smoothstep(head - 0.05, head + 0.05, along);
   float wave = exp(-pow((along - pulse) * 0.55, 2.)) * 1.6;
   return mix(ghost, 1. + wave, on) * slow;
 }
@@ -141,10 +141,25 @@ uniform sampler2D concreteMap, shadeMap, mirrorMap;
 uniform vec4 tape; // west, south, east, north
 uniform vec4 rover; // x, y, cos, sin
 uniform vec2 screen;
-uniform float reach, fade, sensor;
+uniform vec4 zone; // the obstacle zone, as tape
+uniform float reach, fade, sensor, chart;
 out vec4 pixel;
 
-float strip(float d) { return smoothstep(0.268, 0.25, abs(d)); }
+float strip(float d) { return 1. - smoothstep(0.25, 0.268, abs(d)); }
+
+/** The floor as a map: a tile every 60 cm, and the obstacle zone in stripes. */
+float drawn(vec2 q) {
+  vec2 size = fwidth(q), cell = abs(mod(q + 3., 6.) - 3.) / size;
+  float inside = step(tape.x, q.x) * step(q.x, tape.z) * step(tape.y, q.y) * step(q.y, tape.w);
+  float ink = (1. - smoothstep(0.4, 1.4, min(cell.x, cell.y))) * mix(0.3, 1., inside) * 0.5;
+  vec2 deep = min(q - zone.xy, zone.zw - q);
+  float edge = min(deep.x / size.x, deep.y / size.y);
+  if (edge > 0.) {
+    float across = abs(fract((q.x + q.y) * 0.9) - 0.5) / (0.9 * (size.x + size.y));
+    ink = max(ink, max(1. - smoothstep(1., 2.2, edge), (1. - smoothstep(0.5, 1.3, across)) * 0.6));
+  }
+  return ink;
+}
 
 void main() {
   vec3 V = eye - at;
@@ -154,12 +169,12 @@ void main() {
   float shade = wide.r * mix(0.8, 1.25, fine.r) * 1.6;
   float rough = clamp(wide.g * mix(0.85, 1.2, fine.g) * 0.95, 0.12, 0.6);
   vec2 bump = (wide.ba - 0.5) * 0.012 + (fine.ba - 0.5) * 0.012;
-  vec3 color = vec3(0.98, 1., 1.05) * 0.04 * shade;
+  vec3 color = vec3(0.98, 1., 1.05) * 0.04 * mix(shade, 0.42, chart * 0.9);
 
   // The tape, laid by hand: its edges wander a little.
   vec2 wander = (texture(concreteMap, at.yx / 23.).rg - 0.5) * 0.09;
-  float inX = smoothstep(tape.x - 0.26, tape.x - 0.24, at.x) * smoothstep(tape.z + 0.34, tape.z + 0.32, at.x);
-  float inY = smoothstep(tape.y - 0.36, tape.y - 0.34, at.y) * smoothstep(tape.w + 0.27, tape.w + 0.25, at.y);
+  float inX = smoothstep(tape.x - 0.26, tape.x - 0.24, at.x) * (1. - smoothstep(tape.z + 0.32, tape.z + 0.34, at.x));
+  float inY = smoothstep(tape.y - 0.36, tape.y - 0.34, at.y) * (1. - smoothstep(tape.w + 0.25, tape.w + 0.27, at.y));
   float taped = max(
     max(strip(at.x - tape.x + wander.x), strip(at.x - tape.z + wander.x)) * inY,
     max(strip(at.y - tape.y + wander.y), strip(at.y - tape.w + wander.y)) * inX);
@@ -177,7 +192,7 @@ void main() {
   vec2 rel = at.xy - rover.xy;
   rel = vec2(rel.x * rover.z + rel.y * rover.w, rel.y * rover.z - rel.x * rover.w);
   vec2 uv = rel / reach * 0.5 + 0.5;
-  vec2 rim = smoothstep(vec2(0), vec2(0.12), uv) * smoothstep(vec2(1), vec2(0.88), uv);
+  vec2 rim = smoothstep(vec2(0), vec2(0.12), uv) * (1. - smoothstep(vec2(0.88), vec2(1), uv));
   float open_ = mix(1., texture(shadeMap, uv).r, rim.x * rim.y);
   open_ *= open_;
 
@@ -199,6 +214,7 @@ void main() {
   vec4 mirror = textureLod(mirrorMap, where, lod) * polish;
   gloss = gloss * (1. - mirror.a) * mix(0.5, 1., open_) + mirror.rgb * mirror.rgb * 4.;
   c += gloss * f * 1.25;
+  if (chart > 0.) c += vec3(0.055, 0.062, 0.062) * drawn(at.xy) * chart * (1. - taped);
 
   c *= exp(-pow(far / fade, 2.5));
   pixel = vec4(develop(c) + grain(gl_FragCoord.xy), 1.);
@@ -208,13 +224,13 @@ void main() {
 
 export const lineVertex = `
 in vec4 place_; // x, y, distance along the route, how slowly the rover went
-in vec3 way; // direction, and which side of the ribbon this is
+in vec3 way; // direction, longer at a corner, and which side of the ribbon this is
 uniform mat4 view;
 uniform vec2 screen;
-uniform float width, soften, focus, lens;
+uniform float width, soften, focus, lens, lift;
 out float along, slow, side, thin;
 void main() {
-  vec4 a = view * vec4(place_.xy, 0.3, 1.), b = view * vec4(place_.xy + way.xy * 0.05, 0.3, 1.);
+  vec4 a = view * vec4(place_.xy, lift, 1.), b = view * vec4(place_.xy + way.xy * 0.05, lift, 1.);
   vec2 d = (b.xy * a.w - a.xy * b.w) * screen;
   d = dot(d, d) > 0. ? normalize(d) : vec2(1, 0);
   float far = max(a.w, 0.1);
@@ -222,7 +238,7 @@ void main() {
   float size = width * lens / far * screen.y * 0.5;
   float wide = max(size, 0.9) + soften * abs(far - focus) / far * screen.y * 0.0032;
   thin = size / wide;
-  a.xy += vec2(-d.y, d.x) * way.z * (wide + 1.) / screen * 2. * a.w;
+  a.xy += vec2(-d.y, d.x) * way.z * length(way.xy) * (wide + 1.) / screen * 2. * a.w;
   along = place_.z;
   slow = place_.w;
   side = way.z * (wide + 1.) / wide;
@@ -234,7 +250,7 @@ in float along, slow, side, thin;
 uniform float strength;
 out vec4 pixel;
 void main() {
-  float shape = smoothstep(1.1, 0.3, abs(side));
+  float shape = 1. - smoothstep(0.3, 1.1, abs(side));
   float heat = lit(along, slow) * strength * thin;
   // Its hottest part burns toward white, as on film.
   vec3 c = green * heat * shape + vec3(0.35, 0.9, 0.5) * pow(shape, 2.) * heat * 0.16;
@@ -292,7 +308,7 @@ void main() {
     float turn = b.x * 3.1416;
     vec2 q = vec2(p.x * cos(turn) + p.y * sin(turn), p.y * cos(turn) - p.x * sin(turn));
     q.y += q.x * q.x * (b.y - 0.5);
-    scratch += smoothstep(0.0011, 0., abs(q.y)) * smoothstep(0.05 + 0.2 * b.y, 0., abs(q.x));
+    scratch += (1. - smoothstep(0., 0.0011, abs(q.y))) * (1. - smoothstep(0., 0.05 + 0.2 * b.y, abs(q.x)));
   }
   float e = 1. / 1024.;
   vec2 slope = vec2(height(uv + vec2(e, 0)) - height(uv - vec2(e, 0)), height(uv + vec2(0, e)) - height(uv - vec2(0, e)));

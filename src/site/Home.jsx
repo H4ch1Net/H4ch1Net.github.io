@@ -16,6 +16,7 @@ import {
 } from '../content/site.js'
 import { Assisted, Clip, Photo, Shot, external } from './Layout.jsx'
 import { Medal } from './Medal.jsx'
+import { FieldLabels } from './RouteViewer.jsx'
 
 const inGroup = name => PROJECTS.filter(p => p.group === name)
 const liveLink = p => p.links.find(l => /live/i.test(l.label))
@@ -48,7 +49,11 @@ function Hero() {
         <div className="stage__shade" />
         <div className="wrap stage__first">
           <div className="stage__words">
-            <h1 id="title">{HERO.title}</h1>
+            <h1 id="title">
+              {HERO.title.map(line => (
+                <span key={line}>{line} </span>
+              ))}
+            </h1>
             <p className="stage__lede">{HERO.lede}</p>
             <p className="stage__stack">{HERO.stack.join(', ')}</p>
             <p className="actions">
@@ -57,6 +62,9 @@ function Hero() {
               </a>
               <a className="button button--plain" href="#work">
                 See the projects
+              </a>
+              <a className="button button--bare" href={PROFILE.github} {...external}>
+                GitHub
               </a>
             </p>
           </div>
@@ -73,8 +81,9 @@ function Hero() {
             ))}
           </ul>
         </div>
-        <div className="wrap stage__story" aria-hidden="true">
-          <div className="stage__steps">
+        <FieldLabels />
+        <div className="wrap stage__story">
+          <div className="stage__steps" aria-hidden="true">
             {STORY.steps.map(([title, text]) => (
               <div key={title}>
                 <p>{title}</p>
@@ -82,7 +91,7 @@ function Hero() {
               </div>
             ))}
           </div>
-          <div className="moves">
+          <div className="moves" aria-hidden="true">
             <p>{STORY.list}</p>
             <ol>
               {route.map(([kind, value], i) => (
@@ -91,6 +100,14 @@ function Hero() {
                 </li>
               ))}
             </ol>
+          </div>
+          <div className="drive" role="group" aria-label={STORY.drive.label} inert>
+            {STORY.drive.buttons.map(([kind, name]) => (
+              <button className="button button--plain" type="button" data-kind={kind} key={kind}>
+                {name}
+              </button>
+            ))}
+            <p role="status">{STORY.drive.note}</p>
           </div>
         </div>
       </div>
@@ -108,10 +125,10 @@ function Work() {
         {inGroup('lead').map(p => (
           <Rover key={p.id} project={p} />
         ))}
+        <SetupTool />
         {inGroup('ai').map(p => (
           <Screen key={p.id} project={p} />
         ))}
-        <SetupTool />
       </div>
     </section>
   )
@@ -166,7 +183,7 @@ function Rover({ project: p }) {
 function Screen({ project: p }) {
   const [text, number, unit] = p.part
   return (
-    <article className={`screen screen--${p.loop.glow}`} id={p.id}>
+    <article className="screen" id={p.id}>
       <Clip {...p.loop} morph={p.id} />
       <div className="screen__text">
         <h3>
@@ -238,7 +255,7 @@ function Results() {
         <Seasons />
         <p className="results__more">
           <span>
-            {cert.name}, {cert.detail.toLowerCase()}.
+            {cert.name}, {cert.detail.replace('Certified', 'certified')}.
           </span>
           <a href="/results/">{RESULTS.more}</a>
         </p>

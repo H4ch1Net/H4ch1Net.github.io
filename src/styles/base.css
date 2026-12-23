@@ -39,7 +39,7 @@
   --radius: 10px;
   --gutter: clamp(20px, 4vw, 56px);
   --gap: clamp(20px, 2.6vw, 36px);
-  --section: clamp(96px, 13vw, 200px);
+  --section: clamp(80px, 9vw, 144px);
   --top: 64px;
 }
 
@@ -90,7 +90,7 @@ h1 {
   letter-spacing: -0.035em;
 }
 h2 {
-  font-size: clamp(2.5rem, 6vw, 6rem);
+  font-size: clamp(2.25rem, 4.5vw, 4.5rem);
   line-height: 1;
   letter-spacing: -0.035em;
 }
@@ -204,6 +204,17 @@ a:hover {
   border-color: rgb(255 255 255 / 0.24);
   background: rgb(255 255 255 / 0.05);
   color: var(--ink);
+}
+.button--bare {
+  padding-inline: 12px;
+  border-color: transparent;
+  background: none;
+  color: var(--ink);
+}
+.button--bare:hover {
+  border-color: transparent;
+  background: none;
+  text-decoration: underline;
 }
 .button--plain:hover {
   border-color: rgb(255 255 255 / 0.45);
@@ -426,6 +437,14 @@ a:hover {
   :root {
     --top: 56px;
   }
+  .top nav {
+    gap: clamp(8px, 2.2vw, 24px);
+  }
+  .top nav a {
+    font-size: 0.875rem;
+  }
+}
+@media (max-width: 374px) {
   .top__extra {
     display: none;
   }
@@ -463,9 +482,36 @@ a:hover {
 }
 
 @media print {
+  :root {
+    --bg: #fff;
+    --ink: #111;
+    --body: #333;
+    --muted: #555;
+    --line: #ccc;
+  }
   .top nav,
   .photo,
+  .stage__pin > canvas,
+  .stage__shade,
+  .stage__story,
+  .field,
+  .clip button,
   .skip {
-    display: none;
+    display: none !important;
+  }
+  .stage,
+  .stage__pin {
+    position: static !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+  .stage__first {
+    opacity: 1 !important;
+    translate: none !important;
   }
 }

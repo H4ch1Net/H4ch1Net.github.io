@@ -46,6 +46,7 @@ out vec4 pixel;
 
 const float PI = 3.14159265;
 
+float fall(float low, float high, float x) { return 1. - smoothstep(low, high, x); }
 float sides(vec2 q, float n, float turn) {
   float a = atan(q.y, q.x) + turn, step_ = 2. * PI / n;
   return cos(floor(0.5 + a / step_) * step_ - a) * length(q);
@@ -74,8 +75,8 @@ float text(vec2 q) {
 }
 float height(vec2 q) {
   float r = reach(q);
-  float h = 0.05 * smoothstep(1., 0.955, r) - 0.03 * smoothstep(0.915, 0.895, r);
-  if (ring > 0.5) h += 0.02 * smoothstep(0.7, 0.685, r) - 0.036 * smoothstep(0.672, 0.655, r);
+  float h = 0.05 * fall(0.955, 1., r) - 0.03 * fall(0.895, 0.915, r);
+  if (ring > 0.5) h += 0.02 * fall(0.685, 0.7, r) - 0.036 * fall(0.655, 0.672, r);
   return h + 0.024 * text(q);
 }
 
@@ -93,13 +94,13 @@ vec3 studio(vec3 r, float rough) {
   c += vec3(1., 0.97, 0.92) * 2.3 * smoothstep(0.87 - w, 0.87 + w, dot(r, key));
   c += vec3(0.7, 0.85, 1.) * 0.75 * smoothstep(0.8 - w, 0.8 + w, dot(r, far));
   float strip = (r.y - 0.62 - light.y * 0.12) / (0.1 + rough * 0.5);
-  c += vec3(0.9, 0.95, 1.) * 0.85 * exp(-strip * strip) * smoothstep(0.95, 0.3, abs(r.x));
+  c += vec3(0.9, 0.95, 1.) * 0.85 * exp(-strip * strip) * fall(0.3, 0.95, abs(r.x));
   return c;
 }
 
 void main() {
-  float r = reach(p), edge = fwidth(r);
-  float cover = smoothstep(1. + edge * 0.5, 1. - edge * 1.2, r);
+  float r = reach(p), edge = max(fwidth(r), 1e-4); // reach() is flat in the middle of a hexagon
+  float cover = fall(1. - edge * 1.2, 1. + edge * 0.5, r);
   if (cover <= 0.) { pixel = vec4(0); return; }
   float e = max(0.0036, fwidth(p.x) * 0.8);
   vec3 n = normalize(vec3(
@@ -111,9 +112,9 @@ void main() {
   vec3 c;
 
   if (shape < 1.5) {
-    float dial = smoothstep(0.9, 0.88, r) * (1. - up);
-    if (ring > 0.5) dial *= smoothstep(0.66, 0.65, r) + 0.0001;
-    float band = ring > 0.5 ? smoothstep(0.7, 0.715, r) * smoothstep(0.9, 0.885, r) * (1. - up) : 0.;
+    float dial = fall(0.88, 0.9, r) * (1. - up);
+    if (ring > 0.5) dial *= fall(0.65, 0.66, r) + 0.0001;
+    float band = ring > 0.5 ? smoothstep(0.7, 0.715, r) * fall(0.885, 0.9, r) * (1. - up) : 0.;
     vec3 mirror = studio(reflect(-v, n), 0.16);
     c = mirror * metal;
     // The dial is brushed outward from the middle, like the face of a watch: the
@@ -184,16 +185,17 @@ function draw({ mark, ring, shape }, SIZE) {
   c.textBaseline = 'alphabetic'
 
   const lines = mark.split('|')
-  const room = SIZE * (shape === 'gem' ? 0.5 : ring ? 0.54 : 0.66)
+  const pair = lines.length > 1
+  const room = SIZE * (pair ? 0.5 : ring ? 0.54 : 0.6)
   const font = size => `700 ${size}px Archivo`
   lines.forEach((line, i) => {
-    const small = lines.length > 1 && !i
-    let size = SIZE * (ring || shape === 'gem' ? 0.28 : 0.42) * (small ? 0.4 : 1)
+    const small = pair && !i
+    let size = SIZE * (ring || pair ? 0.28 : shape === 'gem' ? 0.36 : 0.44) * (small ? 0.4 : 1)
     c.font = font(size)
     size = Math.min(size, (size * room) / c.measureText(line).width)
     c.font = font(size)
     const tall = c.measureText('H').actualBoundingBoxAscent
-    const shift = lines.length > 1 ? SIZE * (small ? -0.135 : 0.045) : 0
+    const shift = pair ? SIZE * (small ? -0.135 : 0.045) : 0
     c.fillText(line, 0, tall / 2 + shift)
   })
 
@@ -240,24 +242,28 @@ export async function startMedals(medals) {
 
   /** Done only when a badge is first seen: most visitors do not see them all. */
   function prepare(m) {
-    m.size = Math.round(m.el.clientWidth * Math.min(devicePixelRatio, 2))
-    if (sheet.width < m.size) sheet.width = sheet.height = m.size
+    const wide = m.el.clientWidth
+    m.size = Math.round(wide * Math.min(devicePixelRatio, 2))
+    // Small ones are drawn larger and scaled down, which keeps their edges clean.
+    m.full = m.size * (wide > 120 ? 1 : devicePixelRatio < 2 ? 3 : 2)
+    if (sheet.width < m.full) sheet.width = sheet.height = m.full
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
-    m.map = texture(gl, { image: draw(m, m.size > 240 ? 1024 : 512), min: gl.LINEAR_MIPMAP_LINEAR })
+    m.map = texture(gl, { image: draw(m, m.full > 560 ? 1024 : 512), min: gl.LINEAR_MIPMAP_LINEAR })
     gl.generateMipmap(gl.TEXTURE_2D)
     m.canvas = document.createElement('canvas')
     m.canvas.width = m.canvas.height = m.size
   }
 
   function render(m, glint) {
-    gl.viewport(0, sheet.height - m.size, m.size, m.size)
+    gl.viewport(0, sheet.height - m.full, m.full, m.full)
     gl.bindTexture(gl.TEXTURE_2D, m.map)
     const [metal, raised] = METALS[m.metal]
     paint.use({ drawingMap: 0, metal, raised, light: m.light, shape: SHAPES[m.shape], ring: m.ring ? 1 : 0, glint })
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
     const flat = m.canvas.getContext('2d')
+    flat.imageSmoothingQuality = 'high'
     flat.clearRect(0, 0, m.size, m.size)
-    flat.drawImage(sheet, 0, 0, m.size, m.size, 0, 0, m.size, m.size)
+    flat.drawImage(sheet, 0, 0, m.full, m.full, 0, 0, m.size, m.size)
   }
 
   const pointer = matchMedia('(hover: hover)').matches ? [innerWidth * 0.3, innerHeight * 0.3] : null
@@ -305,7 +311,7 @@ export async function startMedals(medals) {
       }
       wake()
     },
-    { threshold: 0.35 }
+    { threshold: 0.1 }
   )
   for (const { el } of all) watcher.observe(el)
   if (pointer)
@@ -319,4 +325,12 @@ export async function startMedals(medals) {
       { passive: true }
     )
   addEventListener('scroll', wake, { passive: true })
+
+  // The stills are still there underneath.
+  sheet.addEventListener('webglcontextlost', () => {
+    cancelAnimationFrame(request)
+    request = -1 // and never again
+    watcher.disconnect()
+    for (const m of all) m.canvas?.remove()
+  })
 }
