@@ -444,18 +444,20 @@ a:hover {
     font-size: 0.875rem;
   }
 }
-@media (max-width: 374px) {
-  .top__extra {
-    display: none;
+@media (max-width: 389px) {
+  .top__in {
+    gap: 10px;
   }
-}
-@media (max-width: 359px) {
-  .top__in,
-  .top nav {
-    gap: 11px;
+  .brand {
+    font-size: 1rem;
   }
   .top nav a {
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
+  }
+}
+@media (max-width: 349px) {
+  .top__extra {
+    display: none;
   }
 }
 @media (max-height: 520px) {

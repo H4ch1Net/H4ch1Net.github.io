@@ -1220,10 +1220,16 @@ figcaption {
 /* Phones --------------------------------------------------------------- */
 
 @media (max-width: 799px) {
-  /* The photo sits above the text and fades into the page. */
+  /* The photo sits above the text and fades into the page. --text is about how tall
+     the text is. The rover's wheels are 72vw down the photo, so on a short screen the
+     photo moves up until they stand on the first line. */
+  .stage {
+    --text: 29.5rem;
+  }
   .stage .photo {
+    top: min(0px, 100svh - var(--text) - 72vw);
     height: 112vw;
-    max-height: 66svh;
+    max-height: max(66svh, 30rem);
   }
   .stage .photo img {
     object-position: 50% 30%;
@@ -1231,7 +1237,12 @@ figcaption {
   .stage__shade::before {
     background:
       linear-gradient(to bottom, rgb(10 10 10 / 0.6), transparent 110px),
-      linear-gradient(to top, var(--bg) 34%, rgb(10 10 10 / 0.8) 48%, transparent 66%);
+      linear-gradient(
+        to top,
+        var(--bg) calc(var(--text) * 0.6),
+        rgb(10 10 10 / 0.8) calc(var(--text) * 0.85),
+        transparent calc(var(--text) * 1.17)
+      );
   }
   .stage__shade::after {
     background:
@@ -1260,6 +1271,14 @@ figcaption {
   .stage .actions .button--bare {
     padding-inline: 8px;
   }
+  @media (max-width: 374px) {
+    .stage .actions .button {
+      padding-inline: 10px;
+    }
+    .stage .actions .button--bare {
+      padding-inline: 5px;
+    }
+  }
   .proof {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1280,6 +1299,50 @@ figcaption {
   }
   .stage .stage__story {
     translate: none;
+  }
+  /* Most phones, while the browser's bars are showing */
+  @media (max-height: 760px) {
+    .stage {
+      --text: 25rem;
+    }
+    .stage h1 {
+      font-size: min(2.5rem, 10.4vw);
+    }
+    .stage__first {
+      padding-bottom: 16px;
+    }
+    .stage__lede {
+      margin-top: 12px;
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+    .stage__stack {
+      margin-top: 6px;
+      font-size: 0.875rem;
+    }
+    .stage .actions {
+      margin-top: 14px;
+    }
+    .proof {
+      margin-top: 18px;
+    }
+    .proof .medal {
+      width: 46px;
+      margin-bottom: 6px;
+    }
+  }
+  @media (max-height: 600px) {
+    .stage {
+      --text: 23rem;
+    }
+    .proof__where {
+      display: none;
+    }
+  }
+  @media (max-width: 339px) {
+    .stage {
+      --text: 27rem;
+    }
   }
   .stage__story {
     grid-template-rows: 1fr auto auto;

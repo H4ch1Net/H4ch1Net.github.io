@@ -74,7 +74,7 @@ function Hero() {
                 <a href="#results">
                   <Medal {...h.medal} size={96} />
                   <span>
-                    <strong>{h.short[0]}</strong> {h.short[1]}
+                    <strong>{h.short[0]}</strong> <span className="proof__where">{h.short[1]}</span>
                   </span>
                 </a>
               </li>
