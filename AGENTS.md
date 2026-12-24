@@ -79,8 +79,8 @@ All page copy lives in `src/content/`. Editing it never needs a change to a temp
 5. Run `node scripts/make-images.js` to draw its link-preview card.
 6. Run `npm run check`. The tests fail if any of these is missing.
 
-**Résumé (not done yet):** when a portfolio-safe PDF is ready, add it as `public/resume.pdf` and turn
-the `CONTACT.resume` line in `Home.jsx` into a link to `/resume.pdf`.
+**Résumé:** `public/resume.pdf`, one page, linked from the top of the home page and the contact section.
+When it changes, check the dates, skills and numbers in `site.js` and `projects.js` against it.
 
 ## Content rules
 

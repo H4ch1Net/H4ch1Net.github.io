@@ -9,6 +9,7 @@ import {
   NCL_SEASONS,
   PROFILE,
   RESULTS,
+  RESUME,
   SETUP_TOOL,
   STORY,
   WORK,
@@ -60,8 +61,8 @@ function Hero() {
               <a className="button" href={`mailto:${PROFILE.email}`}>
                 Email me
               </a>
-              <a className="button button--plain" href="#work">
-                See the projects
+              <a className="button button--plain" href={RESUME}>
+                Résumé
               </a>
               <a className="button button--bare" href={PROFILE.github} {...external}>
                 GitHub
@@ -413,7 +414,7 @@ function Contact() {
             <a href={PROFILE.linkedin} {...external}>
               LinkedIn
             </a>
-            <span>{CONTACT.resume}</span>
+            <a href={RESUME}>Résumé (PDF)</a>
           </p>
         </div>
       </div>

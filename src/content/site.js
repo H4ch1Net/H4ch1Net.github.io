@@ -3,6 +3,7 @@
 // street-level location. See AGENTS.md, "Content rules".
 
 export const SITE = 'https://h4ch1.net'
+export const RESUME = '/resume.pdf'
 
 export const PROFILE = {
   name: 'Mauro',
@@ -232,5 +233,4 @@ export const CERTS = [
 export const CONTACT = {
   title: 'Get in touch',
   lede: "I'm looking for a software engineering internship for summer 2027. Email is the fastest way to reach me. I speak English and Spanish.",
-  resume: 'Résumé available on request.',
 }

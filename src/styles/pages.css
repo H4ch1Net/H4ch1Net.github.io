@@ -855,9 +855,6 @@
   padding-inline: 16px;
   font-size: 0.9375rem;
 }
-.contact .links span {
-  padding-block: 6px;
-}
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .contact .photo img {
