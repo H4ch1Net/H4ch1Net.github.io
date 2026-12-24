@@ -16,12 +16,12 @@ export const PROFILE = {
 export const META = {
   title: 'Mauro (H4ch1Net) · Computer science student, software projects',
   description:
-    'Mauro (H4ch1Net) is a computer science student at CSUSB looking for software engineering roles. Projects include the code for an autonomous rover and a tool that sped up workstation setup.',
+    'Mauro (H4ch1Net) is a computer science student at CSUSB looking for a software engineering internship. Projects include the code for an autonomous rover and a tool that sped up workstation setup.',
 }
 
 export const HERO = {
   title: ["I'm Mauro.", 'I build', 'software.'],
-  lede: "Computer science student at Cal State San Bernardino, graduating in 2029. I'm looking for software engineering roles.",
+  lede: 'Computer science student at Cal State San Bernardino, class of 2028. Looking for a summer 2027 software engineering internship.',
   stack: ['Python', 'JavaScript', 'React', 'FastAPI', 'SQL'],
 }
 
@@ -61,7 +61,7 @@ export const SETUP_TOOL = {
   kind: 'PowerShell, for my IT team',
   text: [
     'Preparing new computers was slow work: at most 4 in 8 hours. I built an interactive tool that adds each one to the right Active Directory groups, installs the software for the role it will have, and runs the Windows and driver updates.',
-    'With it, the team could do up to 16 at once in 3 to 4 hours.',
+    'With it, the team could do up to 16 at once in 3 to 4 hours. About 15 technicians adopted it.',
   ],
   note: 'Internal tool, no public code',
   chart: {
@@ -77,7 +77,7 @@ export const BACKGROUND = {
   rows: [
     {
       title: 'Computer science student',
-      detail: 'Expected 2029',
+      detail: 'Expected December 2028',
       points: [
         "California State University, San Bernardino: B.S. in Computer Science. Dean's List, College of Natural Sciences, Spring 2026.",
         'College of the Desert, dual-enrolled: A.S. in Computer Information Systems, expected 2027.',
@@ -93,14 +93,15 @@ export const BACKGROUND = {
     },
     {
       title: 'President, CODIS Cybersecurity Club',
-      detail: 'College of the Desert, 2026',
-      points: ['Lead the competition team and run its weekly training program.'],
+      detail: 'College of the Desert, Feb 2026 - present',
+      points: ["Lead the college's cyber competition team."],
     },
     {
       title: 'Languages and tools',
       points: [
-        'Python, JavaScript, SQL, PowerShell, Bash, C++ and C#. FastAPI, React, Vite, SQLite, Docker, pytest and Git.',
-        'From IT and security: Linux, Wireshark, Burp Suite, Active Directory and Cisco IOS.',
+        'Python, TypeScript, JavaScript, SQL, PowerShell and MicroPython.',
+        'FastAPI, React, Vite, SQLite, pytest, Vitest, Git and GitHub Actions.',
+        'From IT: Linux, Windows Server and Active Directory.',
       ],
     },
   ],
@@ -230,6 +231,6 @@ export const CERTS = [
 
 export const CONTACT = {
   title: 'Get in touch',
-  lede: "I'm looking for software engineering roles. Email is the fastest way to reach me. I speak English and Spanish.",
+  lede: "I'm looking for a software engineering internship for summer 2027. Email is the fastest way to reach me. I speak English and Spanish.",
   resume: 'Résumé available on request.',
 }

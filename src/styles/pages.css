@@ -1331,6 +1331,11 @@ figcaption {
       margin-bottom: 6px;
     }
   }
+  @media (max-width: 389px) {
+    .stage .stage__lede {
+      font-size: 0.9375rem;
+    }
+  }
   @media (max-height: 600px) {
     .stage {
       --text: 23rem;

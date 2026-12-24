@@ -113,14 +113,14 @@ the `CONTACT.resume` line in `Home.jsx` into a link to `/resume.pdf`.
 
 - Name: Mauro / Handle: H4ch1Net
 - CS student at California State University, San Bernardino (CSUSB), B.S. Computer Science
-  anticipated 2029 (Dean's List, College of Natural Sciences, Spring 2026)
+  expected December 2028 (Dean's List, College of Natural Sciences, Spring 2026)
 - Dual-enrolled at College of the Desert (COD), A.S. in Computer Information Systems anticipated 2027
 - IT Apprentice at Eisenhower Health, with roles from Service Desk (Jun 2024) through Systems
   Administrator (Jun 2025 - present)
 - President, CODIS Cybersecurity Club (COD's competitive cyber team)
 - CTF competitor: MetaCTF, SkillBit Flash CTF, Vegetable CTF, NCL (Diamond tier)
 - 1st place college division, Inland Empire Mayors Cyber Cup 2025; Team MVP, NASA NCAS 2026
-- Aiming for software engineering roles
+- Looking for a software engineering internship for summer 2027
 - Bilingual: English and Spanish
 
 ## Design system

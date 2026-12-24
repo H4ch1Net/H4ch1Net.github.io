@@ -224,7 +224,7 @@ robot.drive(direction * speed, turn_rate)`,
       { label: 'Open the live app', href: 'https://shackleton-ridge.netlify.app' },
       { label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/lunar-landing-site-navigator' },
     ],
-    credit: 'Built in a weekend by team Shackleton Ridge, AI assisted. Not an official NASA product.',
+    credit: 'Built in a weekend under the team name Shackleton Ridge, AI assisted. Not an official NASA product.',
     loop: {
       src: 'loop-lunar',
       glow: 'amber',
