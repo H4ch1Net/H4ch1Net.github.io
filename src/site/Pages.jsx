@@ -29,10 +29,12 @@ export function ProjectPage({ project: p }) {
 
       <div className="wrap project__open">
         {opener ? (
-          <Clip {...opener} glow={undefined} morph={p.id} />
+          <Clip {...opener} morph={p.id} eager />
         ) : (
           <figure>
-            <Shot shot={p.shot} sizes="(min-width: 1340px) 820px, 94vw" eager />
+            <div data-morph={p.id}>
+              <Shot shot={p.shot} sizes="(min-width: 1340px) 820px, 94vw" eager />
+            </div>
             <figcaption>{p.shot.caption}</figcaption>
           </figure>
         )}
@@ -59,7 +61,10 @@ export function ProjectPage({ project: p }) {
         <a className="wrap" href={`/work/${next.id}/`}>
           <span className="muted">Next project</span>
           <span className="next__name">{next.name}</span>
-          <span>{next.summary}</span>
+          <span className="next__text">{next.summary}</span>
+          <span className="next__picture" data-morph={next.id}>
+            <Shot shot={next.thumb} height={960} sizes="(min-width: 800px) 46vw, 92vw" />
+          </span>
         </a>
       </nav>
     </article>

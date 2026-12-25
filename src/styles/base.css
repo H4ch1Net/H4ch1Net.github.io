@@ -359,6 +359,11 @@ a:hover {
   cursor: pointer;
   transition: background-color 0.15s;
 }
+/* This recording ends its first half with a click in the other corner. */
+[src*='lunar-map'] ~ button {
+  top: 12px;
+  bottom: auto;
+}
 .clip__frame button:hover {
   background: rgb(10 10 10 / 0.85);
 }
@@ -416,6 +421,34 @@ a:hover {
   letter-spacing: 0;
   font-variant-ligatures: none;
 }
+.terminal:not(.code) {
+  font-size: 0.78rem;
+}
+/* More text to the right: it fades out there, until you have scrolled to it. */
+@property --more {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@supports (animation-timeline: scroll()) {
+  .terminal {
+    mask: linear-gradient(to left, transparent, #000 var(--more));
+    animation: more linear both;
+    animation-timeline: scroll(self inline);
+  }
+  .terminal:focus-visible {
+    mask: none;
+  }
+  @keyframes more {
+    from,
+    80% {
+      --more: 56px;
+    }
+    to {
+      --more: 0px;
+    }
+  }
+}
 .code code {
   font: inherit;
 }
@@ -460,9 +493,13 @@ a:hover {
     display: none;
   }
 }
+/* It sticks to the top, so reaching it with the keyboard should not scroll the page. */
+.top a {
+  scroll-margin-top: calc(-1 * (var(--top) + 24px));
+}
 @media (max-height: 520px) {
   .top {
-    position: static;
+    position: relative; /* and still above the photo, which runs behind it */
   }
 }
 

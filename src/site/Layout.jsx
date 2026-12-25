@@ -106,7 +106,7 @@ function Footer({ build }) {
   )
 }
 
-export const Assisted = () => <span className="assisted">{WORK.assisted}</span>
+export const Assisted = ({ children = WORK.assisted }) => <span className="assisted">{children}</span>
 
 // A capture from public/work/, made by scripts/make-shots.py.
 export function Shot({ shot, sizes, eager, height = 1000 }) {
@@ -129,12 +129,20 @@ export function Shot({ shot, sizes, eager, height = 1000 }) {
 // it while it is on screen. Without JavaScript, or if the visitor asked for less
 // motion, it waits for a click. The still is a separate picture so it can load late. morph:
 // a project's id, on the clip that grows into the one on that project's page. glow:
-// the color of its light on the floor.
-export function Clip({ src, alt, caption, morph, glow }) {
+// the color of its light on the floor. eager: the first picture on the page.
+export function Clip({ src, alt, caption, morph, glow, eager }) {
   return (
     <figure className={glow ? `clip clip--${glow}` : 'clip'}>
       <div className="clip__frame" data-morph={morph}>
-        <img src={`/work/${src}.webp`} width="960" height="720" alt="" loading="lazy" decoding="async" />
+        <img
+          src={`/work/${src}.webp`}
+          width="960"
+          height="720"
+          alt=""
+          loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : undefined}
+          decoding="async"
+        />
         <video
           src={`/work/${src}.mp4`}
           width="960"

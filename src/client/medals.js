@@ -41,7 +41,7 @@ in vec2 p;
 uniform sampler2D drawingMap;
 uniform vec3 metal, raised;
 uniform vec2 light;
-uniform float shape, ring, glint;
+uniform float shape, ring, glint, middle;
 out vec4 pixel;
 
 const float PI = 3.14159265;
@@ -161,7 +161,7 @@ void main() {
     }
     c += vec3(0.0, 0.9, 0.5) * smoothstep(0.9, 1., r) * 0.32;
     c = mix(c, raised * (0.5 + 0.55 * studio(reflect(-v, normalize(vec3(n.xy, n.z))), 0.4)), up * 0.94);
-    float under = table < 0.62 ? 0.34 : 1.;
+    float under = table < 0.62 ? middle : 1.;
     c = mix(c * under, c, up);
   }
 
@@ -228,7 +228,12 @@ function draw({ mark, ring, shape }, SIZE) {
 export async function startMedals(medals) {
   const sheet = document.createElement('canvas')
   sheet.width = sheet.height = 1 // square from the start; it grows with the badges
-  const gl = sheet.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false })
+  const gl = sheet.getContext('webgl2', {
+    alpha: true,
+    premultipliedAlpha: true,
+    antialias: false,
+    failIfMajorPerformanceCaveat: true, // too slow without a graphics chip
+  })
   if (!gl) return
   await Promise.all([document.fonts.load('700 40px Archivo'), document.fonts.load('600 40px Archivo')])
   const paint = program(gl, VERTEX, FRAGMENT)
@@ -258,7 +263,18 @@ export async function startMedals(medals) {
     gl.viewport(0, sheet.height - m.full, m.full, m.full)
     gl.bindTexture(gl.TEXTURE_2D, m.map)
     const [metal, raised] = METALS[m.metal]
-    paint.use({ drawingMap: 0, metal, raised, light: m.light, shape: SHAPES[m.shape], ring: m.ring ? 1 : 0, glint })
+    paint.use({
+      drawingMap: 0,
+      metal,
+      raised,
+      light: m.light,
+      shape: SHAPES[m.shape],
+      ring: m.ring ? 1 : 0,
+      glint,
+      // The middle of a stone is darker on the small ones, which have one mark, so
+      // that it can be read.
+      middle: m.mark.includes('|') ? 0.34 : 0.13,
+    })
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
     const flat = m.canvas.getContext('2d')
     flat.imageSmoothingQuality = 'high'

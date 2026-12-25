@@ -5,7 +5,7 @@
 - Static HTML, rendered at build time. React 19 is a dev dependency used only as a template
   language (`renderToStaticMarkup`). No React code reaches the browser.
 - Vite 8 for the dev server and bundling, with one local plugin (`scripts/static-pages.js`).
-- Zero runtime dependencies. Browser code is hand-written JavaScript modules.
+- Zero runtime dependencies. Browser code is plain JavaScript modules, no framework.
 - Plain CSS. No Tailwind, no component library, no animation or 3D library in the browser. The live
   rover and the badges are drawn by our own small WebGL2 code in `src/client/`.
 - Self-hosted fonts in `public/fonts/` (Archivo, Geist, JetBrains Mono; Latin subsets, SIL OFL). No

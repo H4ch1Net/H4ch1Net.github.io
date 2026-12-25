@@ -1,7 +1,7 @@
 // The live scene: the rover on its field, drawn with WebGL2 and no library.
 // createScene() resolves once everything is ready; draw(state) then draws one
 // frame. art/route.py is the same scene as a Blender render.
-import { add, axle, cross, lookAt, multiply, place, program, project, ready, sub, texture, unit } from './gl.js'
+import { add, axle, cross, lookAt, mix, multiply, place, program, project, ready, sub, texture, unit } from './gl.js'
 import { loadRover } from './model.js'
 import * as source from './shaders.js'
 
@@ -17,12 +17,16 @@ const LAMPS = [
   [[-3.5, 9.5, 6], [4, 5], 14, [1, 0.95, 0.88]],
   [[-6.5, -7.5, 7], [6, 6], 1.3, [0.92, 0.96, 1]],
 ]
+// Where the second one goes when the camera looks down, so that the brightest part
+// of the floor stays under the rover.
+const OVERHEAD = [-0.5, 1.2, 8]
 const PAST = unit([7.6, -3.6, 0])
 
-function lampsAround(focus) {
+function lampsAround(focus, overhead) {
   const left = [-PAST[1], PAST[0], 0]
   const all = { at: [], right: [], up: [], ahead: [], color: [], size: [] }
-  for (const [[past, aside, above], [w, h], power, color] of LAMPS) {
+  for (const [i, [spot, [w, h], power, color]] of LAMPS.entries()) {
+    const [past, aside, above] = i === 1 ? mix(spot, OVERHEAD, overhead) : spot
     const at = add(add(add(focus, PAST, past), left, aside), [0, 0, above])
     const ahead = unit(sub(focus, at))
     const right = unit(cross(ahead, [0, 0, 1]))
@@ -263,12 +267,13 @@ export async function createScene(canvas, points) {
     sensor = 1,
     lift = 0.3,
     exposure = 1,
+    overhead = 0,
   }) {
     const { eye, target, lens, shift } = camera
     const view = multiply(project(lens, canvas.width / canvas.height, shift), lookAt(eye, target))
     const { west, south } = GLOW
     const shared = {
-      ...lampsAround([rover.x, rover.y, 0.7]),
+      ...lampsAround([rover.x, rover.y, 0.7], overhead),
       eye,
       green: GREEN.map(v => v * 5.2),
       field: [west, south, 1 / GLOW.width, 1 / GLOW.height],

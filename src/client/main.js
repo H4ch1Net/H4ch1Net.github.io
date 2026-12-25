@@ -26,10 +26,12 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches || navigato
 
 for (const video of document.querySelectorAll('.clip video')) {
   const button = video.nextElementSibling
+  const name = (video.closest('figure').querySelector('figcaption') ?? video.closest('article').querySelector('h1, h3'))
+    .textContent
   let wanted = !still
   const label = () => {
     button.className = video.paused ? 'is-paused' : ''
-    button.ariaLabel = video.paused ? 'Play clip' : 'Pause clip'
+    button.ariaLabel = `${video.paused ? 'Play' : 'Pause'} clip: ${name}`
   }
   const play = () => video.play().catch(() => {})
 
@@ -109,11 +111,15 @@ function rest(on) {
   const words = stage.querySelector('.stage__first')
   words.removeAttribute('style')
   words.inert = false
+  stage.querySelector('.drive').inert = true
 }
 
 if (stage) {
   let scene
   let broken = navigator.connection?.saveData
+  // A link to a section scrolls there right away, so the page must have its length by then.
+  if (location.hash && !document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }))
+    broken = true
   const start = async () => {
     rest(broken || !room.matches)
     if (broken || !room.matches) return (await scene)?.turn(false)

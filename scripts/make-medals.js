@@ -16,6 +16,13 @@ const server = await createServer({ server: { port: 4199 }, logLevel: 'error' })
 await server.listen()
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 const page = await browser.newPage({ viewport: { width: 1200, height: 900 } })
+// The badges are not drawn without a graphics chip, unless told that there is one.
+await page.addInitScript(() => {
+  const get = HTMLCanvasElement.prototype.getContext
+  HTMLCanvasElement.prototype.getContext = function (kind, options) {
+    return get.call(this, kind, options && { ...options, failIfMajorPerformanceCaveat: false })
+  }
+})
 const found = new Map()
 
 for (const path of ['/', '/results/']) {

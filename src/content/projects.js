@@ -32,7 +32,7 @@ export const PROJECTS = [
       ],
       [
         'It turns too far, then fixes it.',
-        'Momentum carries each turn a few degrees past its mark. The program waits, reads the gyro and nudges the rover back.',
+        'Momentum can carry a turn a few degrees past its mark. The program waits, reads the gyro and nudges the rover back.',
       ],
     ],
     intro:
@@ -250,7 +250,7 @@ robot.drive(direction * speed, turn_rate)`,
         title: 'The question',
         body: [
           'A lander at the south pole needs sunlight for power and a view of Earth to talk to home. Both sit within a few degrees of the horizon there, so one ridge can block them for days. The challenge was to let someone compare sites and dates and see what each choice costs.',
-          'At one candidate region, Mons Mouton Plateau, slipping the landing by three days doubles the sunlight of a 6.5-day stay. On the same site, moving half a kilometer north takes it from 53% to 100%.',
+          'Take a landing at Mons Mouton Plateau on 16 December 2026. Waiting three days nearly doubles the sunlight of a 6.5-day stay. Keeping the date and moving half a kilometer north takes it from 53% to 100%.',
         ],
       },
       {
@@ -259,15 +259,27 @@ robot.drive(direction * speed, turn_rate)`,
           "A Python pipeline takes Sun and Earth positions from NASA's SPICE toolkit and traces the skyline in 720 directions from each site over LOLA elevation models of the Moon.",
           'The browser does the rest. Click anywhere south of 80.5° S and it computes the terrain horizon for that point in about a quarter of a second. Every scenario lives in the page link, so sharing one is copying the address.',
         ],
+        clips: [
+          {
+            src: 'lunar-map',
+            alt: "The Moon's south pole seen from above, colored by sunlight. The pointer zooms in on a crater and picks a spot beside it. The app then shows the terrain horizon there, with a peak 15 degrees high and both the Sun and the Earth hidden behind it.",
+            caption: 'From this spot, on 25 December 2026, the terrain hides both the Sun and the Earth.',
+          },
+        ],
       },
       {
         title: 'Checking the numbers',
-        body: [
-          'A planning tool is only useful if it is right, so the results are compared with outside sources, and one of those checks runs live in your browser.',
-        ],
+        body: ['The results are compared with outside sources, and one of those checks runs live in your browser.'],
         facts: [
           ['Against JPL Horizons', 'Sun and Earth within 0.0002° across 832 values at 6 sites'],
-          ['Against published sunlight studies', '4 of 5 points within about 1 percentage point, the other within 2.6'],
+          [
+            'Against a published sunlight study',
+            'Gläser et al. 2018: 4 of 5 points within about 1 percentage point, the other within 2.6',
+          ],
+          [
+            "Against NASA's 18.6-year maps",
+            'Median difference 3.1 percentage points for the Sun and 0.5 for Earth, over 14 sites. Sharp peaks differ more.',
+          ],
           ['Known limit', 'Terrain errors of a few meters can move a grazing sunrise by hours'],
         ],
       },
@@ -333,8 +345,8 @@ $ sentryd alerts show 2
       {
         title: 'From alert to case',
         body: [
-          'Every run becomes a case. Alerts from one source are grouped, put in kill-chain order and scored from 0 to 100 using named factors, so the score can be read line by line instead of taken on faith.',
-          'You work a case from the web console, a terminal dashboard or the command line, mark each alert with a verdict, and export the result as CSV, JSON or a Markdown report.',
+          'Every run becomes a case. Alerts from one source are grouped, put in kill-chain order and scored from 0 to 100 using named factors, so the score can be read line by line.',
+          'You work a case from the web console or the command line, mark each alert with a verdict, and export the result as CSV, JSON or a Markdown report.',
         ],
       },
       {
@@ -355,7 +367,7 @@ $ sentryd alerts show 2
     summary:
       'A study app that brings each topic back right before you forget it, with a simulated Cisco console built in.',
     intro:
-      'Short lessons, then the thing itself: type the command, write the function, configure the router. A scheduler tracks every card, lab and challenge and brings it back before it fades. Runs in the browser, with no account.',
+      'Short lessons, then practice: type the command, write the function, configure the router. A scheduler tracks every card, lab and challenge and brings it back before it fades. Runs in the browser, with no account.',
     stack: ['React', 'Vite', 'FSRS', 'Pyodide', 'PWA'],
     links: [
       { label: 'Open the live app', href: 'https://recurse-2ndl.netlify.app' },
@@ -385,7 +397,7 @@ $ sentryd alerts show 2
       {
         title: 'Learning by doing it',
         body: [
-          'Rereading feels productive and mostly is not. Recurse makes you pull the answer from memory, spaces those pulls out, and mixes topics. Scheduling uses FSRS, an open spaced-repetition algorithm.',
+          'Rereading feels productive but does little for memory. Recurse makes you pull the answer from memory, spaces those pulls out, and mixes topics. Scheduling uses FSRS, an open spaced-repetition algorithm.',
           'Paths put topics in order for a goal, such as the CCNA or a software engineering internship, and keep a readiness score as you go.',
         ],
       },
@@ -398,6 +410,13 @@ $ sentryd alerts show 2
           ['Coding challenges', '121, solved in JavaScript or Python and run in the browser'],
           ['Simulators', '38, from sorting and subnetting to spanning-tree elections'],
         ],
+        clips: [
+          {
+            src: 'recurse-code',
+            alt: 'A coding challenge in Recurse, Maximum Subarray. A first solution passes two of three example tests. After one line is changed, all three pass.',
+            caption: 'The first try fails when every number is negative. Changing one line fixes it.',
+          },
+        ],
       },
       {
         title: 'Private by default',
@@ -409,6 +428,51 @@ $ sentryd alerts show 2
         title: 'How it was tested',
         body: [
           'Every coding challenge ships with a solution in JavaScript and one in Python, and a script runs both against all of its tests. That runs on every push, along with tests for the simulated console and a check of every topic file.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'bagley',
+    group: 'more',
+    name: 'Bagley',
+    kind: 'Local-first AI assistant',
+    year: '2024 - present',
+    summary:
+      'A personal assistant that runs a language model on your own computer and asks before it edits a file or runs a command.',
+    intro:
+      'Searches the web, works with your files, runs scheduled tasks and remembers what you tell it, using a model on your own machine. File edits and commands wait for your approval, and every file edit can be undone.',
+    stack: ['Python', 'FastAPI', 'WebSocket', 'SQLite', 'Ollama', 'MCP'],
+    links: [{ label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/bagley-assistant' }],
+    credit: 'Personal project, AI assisted.',
+    thumb: {
+      src: 'bagley-card',
+      alt: 'Bagley asking for permission before it writes a file, with Deny, Always allow and Allow buttons.',
+    },
+    shot: {
+      src: 'bagley',
+      alt: 'Bagley asking for permission before writing a file: the chat shows the file path and contents with Deny, Always allow and Allow buttons.',
+      caption: 'Nothing is written until you allow it. Shown with the scripted demo model.',
+    },
+    sections: [
+      {
+        title: 'It asks first',
+        body: [
+          'File changes, shell commands, Python scripts and new scheduled tasks all stop and wait for you. File edits are journaled, so a bad one can be reverted from the chat.',
+          'The server listens only on your machine, rejects requests from other websites, and keeps file tools inside one workspace folder. Shell and Python are off until you turn them on.',
+        ],
+      },
+      {
+        title: 'Your machine first, the cloud last',
+        body: [
+          'Each request goes to the first GPU machine that answers, then this computer, then any others you own, and only then to a hosted API, if you added a key. Every reply names the machine that produced it.',
+          'A built-in benchmark tests the models you have on tool-use tasks and picks the best one for each machine.',
+        ],
+      },
+      {
+        title: 'How it was tested',
+        body: [
+          'About 480 tests run on every push to main, most of them on Linux, macOS and Windows. A scripted server stands in for the language model, so they need no model and no network.',
         ],
       },
     ],
@@ -436,7 +500,7 @@ $ sentryd alerts show 2
     },
     sections: [
       {
-        title: 'Ask the switch, not the spreadsheet',
+        title: 'Reads the switch itself',
         body: [
           'Port documentation goes stale. switch-vis reads the live state from the switch itself, then fills in what it learns without touching the labels and notes you wrote by hand.',
           'The SNMP client is written from scratch and has no dependencies. SSH and serial log in to Cisco IOS and parse the usual show commands. Serial matters most on the day the network is down.',
@@ -529,7 +593,7 @@ $ sentryd alerts show 2
       {
         title: 'Honest about what it knows',
         body: [
-          'These lamps never report their state. KS Light labels every status as the last command sent, and marks it unknown if a delivery fails, because a wrong reading is worse than none.',
+          'These lamps never report their state. KS Light labels every status as the last command sent, and marks it unknown if a delivery fails.',
           'The protocol was reverse-engineered from the lamps and the vendor app. The docs say which models were tested on real hardware and which were not.',
         ],
       },
@@ -537,45 +601,6 @@ $ sentryd alerts show 2
         title: 'One lamp, many controllers',
         body: [
           'A lamp accepts a single Bluetooth connection. The hub owns it, queues commands for each light, and offers an authenticated local API to everything else: the dashboard, Home Assistant over MQTT, a Stream Deck plugin, and buttons on a Raspberry Pi or ESP32.',
-        ],
-      },
-    ],
-  },
-  {
-    id: 'bagley',
-    group: 'more',
-    name: 'Bagley',
-    kind: 'Local-first AI assistant',
-    year: '2024 - present',
-    summary:
-      'A personal assistant that runs a language model on your own computer and asks before it changes anything.',
-    intro:
-      'Searches the web, works with your files, runs scheduled tasks and remembers what you tell it, using a model on your own machine. Anything that changes something waits for your approval, and every file edit can be undone.',
-    stack: ['Python', 'FastAPI', 'WebSocket', 'SQLite', 'Ollama', 'MCP'],
-    links: [{ label: 'Source on GitHub', href: 'https://github.com/H4ch1Net/bagley-assistant' }],
-    credit: 'Personal project, AI assisted.',
-    thumb: {
-      src: 'bagley-card',
-      alt: 'Bagley asking for permission before it writes a file, with Deny, Always allow and Allow buttons.',
-    },
-    shot: {
-      src: 'bagley',
-      alt: 'Bagley asking for permission before writing a file: the chat shows the file path and contents with Deny, Always allow and Allow buttons.',
-      caption: 'Nothing is written until you allow it. Shown with the scripted demo model.',
-    },
-    sections: [
-      {
-        title: 'It asks first',
-        body: [
-          'File changes, shell commands, Python scripts and new scheduled tasks all stop and wait for you. File edits are journaled, so a bad one can be reverted from the chat.',
-          'The server listens only on your machine, rejects requests from other websites, and keeps file tools inside one workspace folder. Shell and Python are off until you turn them on.',
-        ],
-      },
-      {
-        title: 'Your machine first, the cloud last',
-        body: [
-          'Each request goes to the first GPU machine that answers, then this computer, then any others you own, and only then to a hosted API, if you added a key. Every reply names the machine that produced it.',
-          'A built-in benchmark tests the models you have on tool-use tasks and picks the best one for each machine.',
         ],
       },
     ],

@@ -56,6 +56,10 @@ for (const [path, html] of pages) {
   }
 }
 
+for (const file of readdirSync('dist/assets').filter(f => f.endsWith('.css')))
+  for (const link of all(readFileSync(join('dist/assets', file), 'utf8'), /url\(["']?(\/[^"')]+)/g))
+    if (!existsSync(join('dist', link))) problems.push(`${file}: uses ${link}, which does not exist`)
+
 for (const p of problems) console.error(p)
 console.log(`${pages.size} pages checked, ${problems.length} problems`)
 process.exitCode = problems.length ? 1 : 0

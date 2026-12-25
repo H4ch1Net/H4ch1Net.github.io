@@ -15,7 +15,14 @@ export function Medal({ size, wait, ...whole }) {
       data-shape={shape}
       data-wait={wait}
     >
-      <img src={medalFile(medal)} width={size} height={size} alt="" decoding="async" />
+      <img
+        src={medalFile(medal)}
+        width={size}
+        height={size}
+        alt=""
+        loading={wait === undefined ? undefined : 'lazy'}
+        decoding="async"
+      />
     </span>
   )
 }

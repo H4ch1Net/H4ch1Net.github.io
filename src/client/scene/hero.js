@@ -17,7 +17,8 @@ const FIELD = { west: -2.45, south: -2.45, east: 38.95, north: 17.45 }
 const REACH = 1.3 // from the wheels to the sensor in front, and a little more
 const FORWARD = 600 // mm, one tile
 const MOST = 20 // moves
-const STEPS = [0.075, 0.34, 0.58, 0.84] // how far down the page each caption starts
+const STEPS = [0.075, 0.34, 0.5, 0.84] // how far through the scene each caption starts
+const HOLD = 0.3 // screens of scrolling left at the end, for driving it (styles/pages.css)
 const PARKED = { azimuth: 212, elevation: 20, lens: 2.6 }
 
 /** The photo's camera, set so that the scene covers the photo exactly. */
@@ -124,7 +125,7 @@ export async function startHero(stage, lost) {
     words.style.translate = `0 ${-p * 300}px`
     words.inert = p > 0.065
     if (now === 4) drive.list(list)
-    const left = pose.head > 0.001 || !undoing ? pose.move : -1
+    const left = !undoing || pose.head > 0.001 || pose.done < 0.99 ? pose.move : -1
     const key = `${left} ${undoing} ${list.children.length}`
     if (list.dataset.key === key) return
     list.dataset.key = key
@@ -145,7 +146,7 @@ export async function startHero(stage, lost) {
         step = undefined
       }
       const { top, height } = stage.getBoundingClientRect()
-      const goal = clamp(-top / (height - size.height || 1))
+      const goal = clamp(-top / (height - size.height * (1 + HOLD) || 1))
       if (!born) {
         born = performance.now()
         // Late, or already scrolled: the photo has its lights on by now.
@@ -206,6 +207,8 @@ export async function startHero(stage, lost) {
         shift: mix(above.shift, parked.shift, land),
       })
       const high = rise * (1 - land)
+      // On a phone the first caption is above the rover, not beside it: make room.
+      if (size.width < 800) camera.shift[1] -= 0.34 * smooth((p - 0.03) / 0.07) * (1 - smooth((p - 0.27) / 0.12))
       tell(p, pose, pose.home)
       const chart = smooth(rise * 2.2 - 1.2) * (1 - smooth(land * 2))
       label(camera, size, chart)
@@ -218,7 +221,8 @@ export async function startHero(stage, lost) {
         pulse: wave < 3.2 && p < 0.035 ? route.lineEnd * (wave / 3.2) ** 1.4 : -99,
         lamps: lamps * mix(1, 0.62, high),
         sky: 0.42 * smooth(high * 1.4 - 0.4),
-        polish: (1 - 0.8 * smooth(high * 1.3 - 0.2)) * (1 - 0.72 * land),
+        polish: (1 - 0.95 * smooth(high * 2.2 - 0.2)) * (1 - 0.72 * land),
+        overhead: Math.max(smooth(rise * 1.6 - 0.5) * (1 - land), 0.75 * land),
         chart,
         fade: 62 + camera.eye[2] * 1.6,
         width: 1 + high * 2.6 + land * 0.5,
@@ -244,6 +248,7 @@ function startDrive(box, setLine, stir) {
 
   function forget() {
     if (!mine.moves.length) return
+    setLine(route.line)
     mine = journey([])
     time = 0
     undoing = false
@@ -287,7 +292,6 @@ function startDrive(box, setLine, stir) {
     turn(on) {
       box.inert = !on
       if (on) return
-      if (mine.moves.length) setLine(route.line)
       forget()
       note.textContent = hint
     },

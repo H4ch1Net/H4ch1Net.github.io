@@ -37,9 +37,9 @@ export async function goLive(canvas, line, frame, lost) {
     resized = false
     scene.draw(state)
     request = requestAnimationFrame(tick)
-    // Many slow frames in a row: draw fewer pixels. A steady 30 a second is a
-    // phone saving power, not a slow one.
-    slow = passed > 0.036 && passed < 0.5 ? slow + 1 : Math.max(0, slow - 2)
+    // Many slow frames in a row: draw fewer pixels, sooner if they are very slow. A
+    // steady 30 a second is a phone saving power, not a slow one.
+    slow = passed > 0.036 ? slow + Math.min(5, Math.ceil(passed * 10)) : Math.max(0, slow - 2)
     if (slow > 24 && quality > 0.5) {
       quality *= 0.8
       slow = 0

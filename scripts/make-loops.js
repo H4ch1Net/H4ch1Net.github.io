@@ -31,6 +31,36 @@ const LOOPS = {
       await hold(215)
     },
   },
+  'lunar-map': {
+    url: 'http://localhost:5201/',
+    view: [860, 645],
+    box: [0, 0, 860, 645],
+    poster: 74,
+    async before(page) {
+      await page.getByText('Hide', { exact: true }).click()
+      await page.getByText('Pick on the south pole map').click()
+      await page.waitForTimeout(1500)
+    },
+    async run({ page, hold, point }) {
+      await point([700, 520], [470, 350], 16)
+      for (let i = 0; i < 9; i++) {
+        await page.mouse.wheel(0, -60)
+        await hold(4, 'real')
+      }
+      await point([470, 350], [508, 372], 14)
+      await hold(4)
+      await page.mouse.click(508, 372)
+      await hold(12, 'real')
+      const use = await page.getByText('Use this point').boundingBox()
+      const at = [use.x + use.width / 2, use.y + use.height / 2]
+      await point([508, 372], at, 20)
+      await page.mouse.click(...at)
+      await hold(3, 'real')
+      const chart = page.getByText(/^horizon at/i).first()
+      await chart.evaluate(el => scrollBy({ top: el.getBoundingClientRect().top - 118, behavior: 'instant' }))
+      await hold(75)
+    },
+  },
   'loop-sentryd': {
     url: 'http://localhost:8011/#/cases',
     view: [880, 660],
@@ -84,6 +114,48 @@ const LOOPS = {
       await hold(50)
     },
   },
+  'recurse-code': {
+    url: 'http://localhost:5202/',
+    view: [760, 700],
+    box: [0, 65, 760, 570],
+    poster: 205,
+    async before(page) {
+      await page.getByText('Skip setup').click()
+      await page.waitForTimeout(800)
+      await page.goto('http://localhost:5202/practice/challenge/maximum-subarray')
+      await page.waitForTimeout(2500)
+      const code = page.locator('textarea')
+      await page.addStyleTag({ content: 'body { padding-bottom: 400px }' })
+      await code.evaluate(el => scrollBy({ top: el.getBoundingClientRect().top - 122, behavior: 'instant' }))
+      await code.click()
+      await page.keyboard.press('Control+A')
+      await page.keyboard.press('Delete')
+    },
+    async run({ page, hold }) {
+      const code = page.locator('textarea')
+      const lines = ['function maxSubArray(nums) {', '  let best = 0', '  let sum = 0', '  for (const n of nums) {']
+      lines.push('    sum = Math.max(n, sum + n)', '    best = Math.max(best, sum)', '  }', '  return best', '}')
+      let text = ''
+      const write = async (letters, pace) => {
+        for (const letter of letters) {
+          text += letter
+          await code.fill(text)
+          if (text.length % 2) await hold(pace)
+        }
+      }
+      await hold(8)
+      await write(lines.join('\n'), 1)
+      await hold(8)
+      // A first try that is wrong when every number is negative, then the fix.
+      await page.keyboard.press('Control+Enter')
+      await hold(45, 'real')
+      text = lines.join('\n').replace('best = 0', 'best = nums[0]')
+      await code.fill(text)
+      await hold(14)
+      await page.keyboard.press('Control+Enter')
+      await hold(60, 'real')
+    },
+  },
 }
 
 function encoder(name, [, , width, height]) {
@@ -124,7 +196,21 @@ await Promise.all(
           if (!video.stdin.write(shot)) await once(video.stdin, 'drain')
         }
       }
-      await run({ page, hold })
+      // Screenshots leave out the pointer, so this draws one where the mouse is.
+      const point = async (from, to, frames) => {
+        for (let i = 1; i <= frames; i++) {
+          const t = (i / frames) ** 2 * (3 - (2 * i) / frames)
+          const at = from.map((v, k) => v + (to[k] - v) * t)
+          await page.mouse.move(...at)
+          await page.evaluate(([x, y]) => {
+            const arrow = document.querySelector('#pointer') ?? document.body.appendChild(document.createElement('div'))
+            arrow.id = 'pointer'
+            arrow.style.cssText = `position:fixed;z-index:9999;left:${x}px;top:${y}px;width:15px;height:22px;pointer-events:none;background:#fff;filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px #000);clip-path:polygon(0 0,0 76%,27% 60%,46% 100%,64% 93%,45% 54%,80% 54%)`
+          }, at)
+          await hold(1)
+        }
+      }
+      await run({ page, hold, point })
       video.stdin.end()
       await once(video, 'close')
       const still = spawn('ffmpeg', [...'-v error -y -i - -vf scale=1200:-2 -q:v 82'.split(' '), `${OUT}${name}.webp`])

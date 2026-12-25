@@ -293,6 +293,7 @@ export function Seasons({ heading: H = 'h3', season: S = 'h4' }) {
       <H id="league-title" className="league__name">
         {RESULTS.league}
       </H>
+      <p className="muted">{RESULTS.leagueNote}</p>
       <ol>
         {NCL_SEASONS.map((s, i) => (
           <li key={s.season}>
@@ -365,7 +366,7 @@ function More() {
                 {p.name}
               </a>
               <span>
-                {p.kind} <Assisted />
+                {p.kind} <Assisted>{p.note}</Assisted>
               </span>
             </li>
           ))}

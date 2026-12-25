@@ -34,7 +34,7 @@ export const STORY = {
       'No camera. No GPS.',
       "This is my team's rover, and the green line is its planned route. It counts wheel turns, reads a gyro and watches the color of the floor.",
     ],
-    ['It saves every move.', 'Each drive and each turn goes on a list.'],
+    ['It saved every move.', 'Every drive and turn on the way out went on this list.'],
     ['To get home, it undoes them.', 'Last move first, with left and right swapped.'],
     ['Your turn.', 'Drive it around. Go home undoes your moves the same way.'],
   ],
@@ -112,9 +112,10 @@ export const RESULTS = {
   title: 'Results',
   more: 'All results and certifications',
   league: 'National Cyber League, five seasons',
+  leagueNote: 'Each badge opens its record on Cyber Skyline, which asks for an email address first.',
   page: {
     title: 'Results and certifications',
-    lede: 'Security competitions since 2022, and the certifications I hold or am working on. Each Verify link opens the official record. The badges are drawn for this site.',
+    lede: 'Security competitions since 2022, and the certifications I hold or am working on. Verify links go to the issuer. The badges are drawn for this site.',
   },
 }
 

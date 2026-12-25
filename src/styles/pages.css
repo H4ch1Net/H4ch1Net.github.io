@@ -140,8 +140,9 @@
 /* With JavaScript the photo stays put while the page scrolls past it, and the
    rover drives home (client/scene/hero.js). */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 540px) {
+  /* The last 30 are for driving it: HOLD in hero.js. */
   .stage:not(.is-still) {
-    height: 300svh;
+    height: 330svh;
   }
   .stage:not(.is-still) .stage__pin {
     position: sticky;
@@ -188,8 +189,12 @@
   }
   .stage__steps p + p {
     max-width: 24em;
+    text-wrap: balance;
     margin-top: 16px;
     font-size: clamp(1rem, 1.2vw, 1.125rem);
+  }
+  .stage__steps > :nth-child(2) p + p {
+    max-width: 18em; /* the rover comes close here */
   }
   [data-step='1'] .stage__steps > :nth-child(1),
   [data-step='2'] .stage__steps > :nth-child(2),
@@ -217,6 +222,10 @@
   }
   :is([data-step='2'], [data-step='3'], [data-step='4']) .moves {
     opacity: 1;
+  }
+  /* The font it is set in loads when the scene starts, not before the photo. */
+  [data-step='0'] .moves {
+    font-family: inherit;
   }
   [data-step='4'] .moves {
     --rows: 4;
@@ -662,6 +671,9 @@
 .league {
   margin-top: clamp(64px, 8vw, 120px);
 }
+.league > p {
+  margin-top: 8px;
+}
 .league > ol {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -823,6 +835,7 @@
   position: absolute;
   z-index: -2;
   inset: 0;
+  overflow: clip; /* it is larger than its frame until it settles */
 }
 .contact .photo img {
   object-position: 70% 60%;
@@ -917,6 +930,14 @@ figcaption {
   font-size: 0.9375rem;
 }
 /* The project in use, next to the facts */
+.project {
+  overflow-x: clip; /* the light under its clip is wider than a small screen */
+}
+/* Here the light ends above the text. */
+.project__open .spill {
+  height: min(12vw, 150px);
+  opacity: 0.6;
+}
 .project__open {
   display: grid;
   grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
@@ -992,6 +1013,12 @@ figcaption {
 }
 .part__media--1 > * {
   grid-column: 1 / -1;
+}
+/* A recording on its own stays under the text it belongs to. */
+@media (min-width: 800px) {
+  .part > .part__media--1:has(> .clip) {
+    grid-column: 2;
+  }
 }
 .part__media--4 > :is(:nth-child(1), :nth-child(3)) {
   grid-column: span 7;
@@ -1157,6 +1184,18 @@ figcaption {
   [data-morph='recurse'] {
     view-transition-name: recurse;
   }
+  [data-morph='bagley'] {
+    view-transition-name: bagley;
+  }
+  [data-morph='switch-vis'] {
+    view-transition-name: switch-vis;
+  }
+  [data-morph='argus'] {
+    view-transition-name: argus;
+  }
+  [data-morph='ks-light'] {
+    view-transition-name: ks-light;
+  }
 }
 .facts {
   margin-top: 26px;
@@ -1174,18 +1213,44 @@ figcaption {
 }
 
 .next {
+  overflow: clip;
   border-top: 1px solid var(--line);
 }
 .next a {
+  position: relative;
   display: grid;
+  align-content: center;
   gap: 10px;
+  min-height: clamp(300px, 27vw, 460px);
   padding-block: clamp(48px, 6vw, 80px);
   color: var(--body);
   text-decoration: none;
   transition: background-color 0.2s;
 }
-.next a > :last-child {
-  max-width: 36em;
+.next__name {
+  max-width: 52%;
+  text-wrap: balance;
+}
+.next__text {
+  max-width: min(36em, 38vw);
+  text-wrap: pretty;
+}
+/* A print that sticks out of the bottom edge. It grows into the next page. */
+.next__picture {
+  position: absolute;
+  top: clamp(40px, 5vw, 72px);
+  right: var(--gutter);
+  width: 44%;
+  transition: translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.next__picture img {
+  display: block;
+}
+.next a:focus-visible {
+  outline-offset: -4px;
+}
+.next a:hover .next__picture {
+  translate: 0 -14px;
 }
 .next__name {
   color: var(--ink);
@@ -1233,7 +1298,7 @@ figcaption {
   }
   .stage__shade::before {
     background:
-      linear-gradient(to bottom, rgb(10 10 10 / 0.6), transparent 110px),
+      linear-gradient(to bottom, rgb(10 10 10 / 0.85), rgb(10 10 10 / 0.6) 56px, transparent 120px),
       linear-gradient(
         to top,
         var(--bg) calc(var(--text) * 0.6),
@@ -1417,18 +1482,28 @@ figcaption {
     height: 60vw;
     opacity: 0.38;
   }
-  /* Closer, on the part of the app that matters, so that it can be read. */
-  .screen .clip--amber :is(img, video) {
-    scale: 1.35;
-    transform-origin: 62% 8%;
+  @media (scripting: enabled) {
+    /* Closer, on the part of the app that matters, so that it can be read. The
+       browser's own buttons, without JavaScript, need the whole frame. */
+    :is(.screen, .project__open) .clip--amber :is(img, video) {
+      scale: 1.35;
+      transform-origin: 62% 8%;
+    }
+    :is(.screen, .project__open) .clip--coral :is(img, video) {
+      scale: 1.42;
+      transform-origin: 94% 14%;
+    }
+    :is(.screen, .project__open) .clip--green :is(img, video) {
+      scale: 1.74;
+      transform-origin: 2.6% 50%;
+    }
+    [src*='lunar-map'] {
+      scale: 1.28;
+      transform-origin: 94% 88%;
+    }
   }
-  .screen .clip--coral :is(img, video) {
-    scale: 1.42;
-    transform-origin: 94% 14%;
-  }
-  .screen .clip--green :is(img, video) {
-    scale: 1.74;
-    transform-origin: 2.6% 50%;
+  .project__open .spill {
+    display: none;
   }
   .day__desks {
     grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -1474,6 +1549,18 @@ figcaption {
   .more .shot {
     display: none;
   }
+  .next a {
+    min-height: 0;
+    padding-bottom: 0;
+  }
+  :is(.next__name, .next__text) {
+    max-width: none;
+  }
+  .next__picture {
+    position: static;
+    width: 100%;
+    margin: 22px 0 -20vw;
+  }
   .part__media > :nth-child(n) {
     grid-column: 1 / -1;
   }
@@ -1512,10 +1599,15 @@ figcaption {
   }
   .contact::after {
     bottom: auto;
-    height: 96vw;
+    height: calc(96vw + 2px);
     background: linear-gradient(to bottom, var(--bg), transparent 16%, transparent 60%, var(--bg));
   }
   .contact__text {
     padding-block: 84vw 88px;
+  }
+}
+@media (max-width: 799px) and (max-height: 520px) {
+  .stage .photo {
+    top: 0;
   }
 }
